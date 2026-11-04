@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Docker: `.dockerignore` keeps `.git`, `.venv`, tests and local state out of the build context (the same file in every model service).
+- `src/updates.py` is now the copy shared with the other model services; this service passes its own admin-page texts.
+
 ## 0.1.0
 
 - First version: Baidu's SGLang server for Unlimited OCR 2 runs as a child process of this service, behind the admin page, tokens, rate limits, metrics, settings and update checks shared with the other model services.

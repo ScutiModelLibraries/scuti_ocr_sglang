@@ -78,7 +78,9 @@ def create_app(client: SGLangEngine | None = None, admin_password: str | None = 
         return (config.get("max_body_mb") if config else max_body_mb) * 1024 * 1024
 
     updates = updates or Updates(client.model, cached_sha=lambda: client.cached_sha(), remote_sha=lambda: client.remote_sha(),
-                                 download=lambda: client.pull(), unload=lambda: client.unload())
+                                 download=lambda: client.pull(), unload=lambda: client.unload(),
+                                 description="Looks for a newer revision on the Hugging Face Hub without downloading.",
+                                 reload_note="Files downloaded. The SGLang server restarted and is loading them; /health turns ready when it is done.")
 
     async def check_forever() -> None:
         """Checks every `update_check_hours` (0 = off). The value is read again every second, so the admin page can change it."""

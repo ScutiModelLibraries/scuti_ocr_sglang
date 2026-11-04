@@ -1,0 +1,31 @@
+[project]
+name = "sglm-service"
+description = "One HTTP service that runs Baidu's SGLang server for Unlimited OCR 2 on the GPU and puts tokens, limits and an admin page in front of it"
+version = "0.1.0"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"  # Baidu's SGLang wheel is built for Python 3.10
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "httpx>=0.27",  # talks to the SGLang child process
+    "huggingface-hub>=0.34",  # the update check and the weights download
+]
+# Baidu's sglang wheel, pymupdf and fastokens are installed by the Dockerfile; they are not on PyPI in this form.
+
+[dependency-groups]
+dev = ["pytest>=8.0", "playwright>=1.40"]
+
+[tool.uv]
+package = false  # runs from src/, only the dependencies are installed
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true  # runs from src/, installs only the dependencies
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

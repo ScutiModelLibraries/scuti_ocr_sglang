@@ -1,0 +1,93 @@
+# SGLangModel: the admin web UI
+
+One page, `/admin/`, for tokens and CPU threads. It is the same for every way of running the service (Docker
+on the same device, Docker on a deployment device, no Docker). Only the address differs:
+
+| Run | Address |
+|---|---|
+| Docker on this PC | `http://127.0.0.1:9210/admin/` |
+| Docker on the deployment box | `http://<box-ip>:9210/admin/` |
+
+If `SGLM_PORT` is changed, use that port.
+
+## Before you open it
+The page needs the admin password: the value of `SGLM_ADMIN_PASSWORD`.
+- Docker: set it in `.env` next to `docker-compose.yml`, then `docker compose up -d`.
+- Empty password = no auth at all and the page answers `Admin password required (set SGLM_ADMIN_PASSWORD)`. Set
+  one to use the page.
+
+## Sign in and service status
+Type the admin password and press **Sign in**. A wrong password shows an inline `Wrong admin password` error.
+The password stays in `sessionStorage` for this browser tab, so reloading restores the session. **Sign out** clears
+the password and any freshly created token. If browser storage is blocked, sign in again after reloading.
+
+The header shows the service address and a health badge with an icon and text: **Healthy**, **Starting**, or
+**Unreachable**. Health is checked without authentication every 10 seconds while signed in. **Starting** means the SGLang
+server does not answer yet. Tiles show model readiness, replicas, calls allowed to wait, CPU threads, and active tokens.
+Use **Theme** to cycle between system, light, and dark appearance; this preference is saved in the browser.
+
+## Tokens
+Each calling project gets its own token, so one can be revoked without touching the others.
+- **Create:** type a project name (up to 64 characters) and press **Create token**. The token appears once in
+  an accent-tinted box with a **Copy** button and the reminder “Shown once. Copy it before you leave.”
+  The box is cleared on the next create attempt or sign-out. Clipboard access has a fallback for plain HTTP;
+  if both methods are blocked, select the token and copy it manually.
+- **Use:** the caller sends it in the `X-Internal-Token` header on every call except `/health`.
+- **List:** the table shows **Project**, **Created**, **Last used**, and **Requests** (authenticated calls so far). Last used is **never** until a token
+  authenticates a request, then a relative time; hover a timestamp for its exact local time. The list refreshes
+  every 10 seconds. Token values are not shown again.
+- **Revoke:** press the red-outlined **Revoke** pill and confirm in the in-app dialog, which names the project.
+  **Cancel**, Escape, or a click on the backdrop closes the dialog. The caller gets `401 Invalid token` from then on. Lost
+  token = revoke it and create a new one.
+
+Last-used timestamps are Unix seconds or null. They are persisted at most once per minute per token, so they
+are approximate. Request counts are added to the file with that same write; uses between writes are
+counted in memory, so a crash can lose up to a minute of them. Old token files without the field still load and show **never** until next use. A companion
+`tokens.json.lock` file serializes updates across replicas without adding dependencies.
+
+Tokens live in `tokens.json` (`SGLM_TOKENS_FILE`). In Docker that is the `tokens` volume at `/data`, so they
+survive `docker compose down` and rebuilds. Without Docker it is `tokens.json` in the folder the service starts from.
+Tokens are enforced only while `SGLM_ADMIN_PASSWORD` is set.
+
+## CPU threads
+Use the synchronized slider or number field, then **Apply**. Both accept 1 to 256. Apply is disabled and
+shows a busy indicator during saving; a short **Saved** confirmation follows. The page states:
+“Saved to settings.json. Other replicas apply it within a few seconds.”
+- Sets `num_thread`. The model runs in the SGLang server, so this number changes nothing in this service; it is kept so the
+  page matches the other model services.
+- Range 1 to 256. The field shows the value in use now (`num_thread` in `/health`; empty = not set).
+- The change applies at once to the replica that answers the click and is saved to `settings.json` next to
+  `tokens.json`. Other replicas pick it up within a few seconds; no restart is needed.
+- The saved value beats `SGLM_NUM_THREAD` from `.env`. Remove `settings.json` from the `/data` volume to go back
+  to the `.env` value.
+
+## Replicas and parallel requests (read-only)
+This service has one replica: it owns one SGLang process and the GPU. The tiles show it and the calls it lets wait (the in-flight cap). SGLang batches the work.
+The muted line says **Replicas: 1**. The page cannot change it; one service owns one SGLang process.
+
+## Problems
+| Symptom | Fix |
+|---|---|
+| Page does not load | Service not running, wrong port, or blocked by a firewall. Test `/health`. |
+| `Wrong admin password` | Password differs from `SGLM_ADMIN_PASSWORD` in the running container. Recreate it after editing `.env`. |
+| `Admin password required (set SGLM_ADMIN_PASSWORD)` | The password is empty. Set it and restart. |
+| Token lost | Revoke it and create a new one. |
+| `/health` shows `ready: false` | The SGLang server is not up or not reachable from the container (see `deployment.md`). |
+| Never expose port 9210 to the internet | It is a LAN tool; use a firewall or VPN for remote access. |
+
+## Limiting a token to a model
+
+When you create a token you can list the models it may use (comma separated, the field is labelled "projects"; empty = all). This service serves one model, `unlimited-ocr-2`; a token whose list leaves it out gets `403` on `/v1/chat/completions` and `/v1/models`.
+
+## Rate limit, expiry, edits, usage and metrics
+
+- **Requests per minute** (optional, when creating or editing a token): over the limit a call gets `429` with `Retry-After`. The count is per replica, so with several replicas behind the balancer the real limit can be up to that many times higher.
+- **Expires in (days)** (optional, only when creating): after that the token is refused like a revoked one, and the row shows "Expired". Create a new token to continue.
+- **Edit** changes the allowed models and the rate limit without revoking the token.
+- **Usage:** each row shows errors (answers with status 500 or above) and the average time per call. The counters are written at most once a minute.
+- **Metrics:** `GET /metrics` (send the admin password in `X-Internal-Token`) returns the same numbers as Prometheus text, one series per token. It reads the shared token file, so any replica answers with the same data. `sglm_request_seconds` is a histogram of how long each `/v1` call took on the replica that answers (to the first byte for a streamed reply); it starts from 0 when the replica restarts.
+- The **Project models** card shows nothing here: this service has no per-project models.
+
+## Settings
+
+The **Settings** card changes options without editing `.env` or restarting: update-check interval, in-flight cap, request size, and the SGLang flags (model, GPU memory share, page window and similar; those are read when the service starts). Each row shows where its value comes from (saved, environment or default). A value saved here beats the environment variable; **Reset** removes it. Every replica reads the shared settings file, so a change applies within a few seconds. Rows marked "applies after a restart" are read once at start. The admin password, ports, replica count and other Docker settings stay in `.env` or the compose file, because the service cannot change its own container.

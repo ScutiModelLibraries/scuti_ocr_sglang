@@ -1,5 +1,6 @@
 # SGLang service: one container that runs Baidu's SGLang server for Unlimited OCR 2 on the GPU, with tokens, limits and the
-# admin page in front. One replica only: the container owns one SGLang process and the GPU. Callers use http://<host>:9210
+# admin page in front, and one nginx (sglm_lb) as the front door like the other model services. One replica only: the
+# container owns one SGLang process and the GPU, so there is no replica setting. Callers use http://<host>:9210
 # and send OpenAI-style chat calls to /v1/chat/completions.
 # Needs an NVIDIA GPU and the NVIDIA Container Toolkit. The first start downloads about 7 GB into the models volume.
 # Start:  docker compose up -d --build
@@ -13,8 +14,6 @@ services:
     environment:
       SGLM_ADMIN_PASSWORD: ${SGLM_ADMIN_PASSWORD:-}
       SGLM_NUM_THREAD: ${SGLM_NUM_THREAD:-}
-    ports:
-      - "${SGLM_PORT:-9210}:9210"
     volumes:
       - models:/models
       - tokens:/data
@@ -33,10 +32,22 @@ services:
       start_period: 600s
     networks: [sglm]
 
+  sglm_lb:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${SGLM_PORT:-9210}:9210"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      sglm:
+        condition: service_healthy
+    networks: [sglm]
+
 volumes:
   models:
   tokens:
 
 networks:
-  # Other stacks reach http://sglm:9210 by joining this network.
+  # Other stacks reach http://sglm_lb:9210 by joining this network.
   sglm:

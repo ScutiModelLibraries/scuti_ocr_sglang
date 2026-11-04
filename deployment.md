@@ -14,13 +14,15 @@ docker compose up -d --build
 docker compose logs -f sglm
 ```
 
+`sglm_lb` (nginx) publishes the port and passes calls to the one `sglm` container. Keep it at one replica: a second copy would load the model again on the same GPU.
+
 `/health` shows `ready: false` until SGLang has loaded the model. Open `http://<host>:9210/admin/` and create a token for each
 caller (for `ToolServices/UnlimitedOCR` set it as `OCR_BACKEND_TOKEN`).
 
 | Variable | Default | What it does |
 |---|---|---|
 | `SGLM_ADMIN_PASSWORD` | empty | Unlocks `/admin/`; with it set, every call except `/health` needs a token. Empty = no auth. |
-| `SGLM_PORT` | `9210` | Published port. |
+| `SGLM_PORT` | `9210` | Port `sglm_lb` publishes. |
 | `SGLM_NUM_THREAD` | none | Starting value for the CPU threads card. Changes nothing else. |
 
 The other options are on the admin Settings card; `.env.example` lists the matching variables.

@@ -30,6 +30,7 @@ DEPLOY_PATHS = [
     "docker-compose.yml",
     ".env.example",
     "VERSION",
+    "nginx.conf",
     "pyproject.toml",
     "uv.lock",  # the Dockerfile copies it: `uv sync --frozen`
     "src",

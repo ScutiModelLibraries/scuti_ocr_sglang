@@ -56,7 +56,7 @@ uv run pytest
 
 ## Limits worth knowing
 
-- One replica. The container owns one SGLang process and the GPU; SGLang batches requests itself.
+- One replica behind `sglm_lb` (nginx, the same front door as the other model services). The container owns one SGLang process and the GPU; SGLang batches requests itself, so do not scale `sglm`.
 - The first start downloads about 7 GB, and loading takes minutes: `/health` shows `ready: false` until then.
 - Changing an SGLang flag setting needs a service restart (`docker compose restart sglm`); `POST /admin/restart` only
   restarts the child with the flags the service started with.

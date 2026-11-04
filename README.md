@@ -1,0 +1,63 @@
+# SGLangModel
+
+Baidu's [Unlimited OCR 2](https://github.com/baidu/Unlimited-OCR) (MIT license), served over HTTP. The container runs
+Baidu's SGLang server on an **NVIDIA GPU** as a child process and puts the same admin page, tokens, rate limits, metrics,
+settings and update checks in front of it as `LayaModel`, `MiniCPM52BModel`, `BitNet2BModel`, `TTSPiperModel`,
+`TTSParadeeModel` and `TEMImageModel`. Callers speak SGLang's OpenAI-compatible chat API; the project
+`ToolServices/UnlimitedOCR` is the caller that turns PDFs and images into those requests.
+
+A token's *projects* list on the admin page limits the models it may use; there is one model, `unlimited-ocr-2`.
+
+> **Not run yet.** Written from Baidu's README without a GPU host. The Dockerfile has never been built and the SGLang child
+> has never been started by this code; the tests use a stand-in process and a fake SGLang. Baidu tested an A800 with 80 GB
+> and states no smaller size.
+
+## API
+
+| Call | What it does |
+|---|---|
+| `POST /v1/chat/completions` | Forwarded to SGLang as it is, streams included (`"stream": true`). The body is Baidu's: page images as `image_url` items with `data:` URLs, the text `<PAGE><image>...Multi page parsing.`, `max_tokens`, `images_config`, `custom_params`. |
+| `GET /v1/models` | SGLang's model list (`Unlimited-OCR-2`). |
+| `GET /health` | `{"status": "ok", "model", "ready", "num_thread"}`; `ready` is true when SGLang answers. No token needed. |
+| `POST /admin/restart` | Admin password. Stops the child and starts it again. |
+
+A request that sends `custom_params` without `custom_logit_processor` gets Baidu's no-repeat n-gram processor added by
+this service, so callers need no sglang wheel. Errors: 413 over the *Largest request* setting, 429 when too many calls wait
+or the token's rate is used up, 503 when SGLang is not ready (it takes minutes to load), SGLang's own status otherwise.
+
+```bash
+curl -H "X-Internal-Token: sglm_..." -H "Content-Type: application/json" -d @request.json http://<host>:9210/v1/chat/completions
+```
+
+## Admin page
+
+`/admin/` (password `SGLM_ADMIN_PASSWORD`): tokens with model scope, rate limit and expiry, usage numbers, the CPU threads
+card (only a number kept for the page), the Settings card and the Updates card. Settings marked "applies after a restart"
+are SGLang flags (model, GPU memory share, requests at once, prefill tokens, page window, page token cap, attention bias
+chunk) and the start-with-the-service switch: they are read when the service starts. **Check now** compares the Hub
+revision of `baidu/Unlimited-OCR-2` with the last one downloaded here; **Download new weights** downloads it into the
+models volume and restarts the child. `/metrics` (admin password) is Prometheus text per token; `sglm_request_seconds` is
+a histogram of how long each `/v1` call took.
+
+## Run
+
+```bash
+docker compose up -d --build        # http://<host>:9210, needs the NVIDIA Container Toolkit
+```
+
+Linux with an NVIDIA GPU only: there is no `run.bat`, since SGLang does not run on Windows. See `deployment.md`.
+
+## Tests
+
+```bash
+uv sync
+uv run pytest
+```
+
+## Limits worth knowing
+
+- One replica. The container owns one SGLang process and the GPU; SGLang batches requests itself.
+- The first start downloads about 7 GB, and loading takes minutes: `/health` shows `ready: false` until then.
+- Changing an SGLang flag setting needs a service restart (`docker compose restart sglm`); `POST /admin/restart` only
+  restarts the child with the flags the service started with.
+- The rate limit and the in-flight cap are per service.

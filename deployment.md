@@ -49,3 +49,8 @@ The Dockerfile pins the SGLang wheel name (`SGLANG_WHEEL` build argument); a new
 | 413 | The request is over *Largest request*. |
 | 429 | Too many calls wait (*Calls allowed to wait*) or the token's rate is used up; see `Retry-After`. |
 | The child keeps restarting | It crashes at start; read the log above the restart line. The service tries again every 5 seconds. |
+
+
+## Verify with Try it
+
+After deployment, open `/admin/` and use **Try it** with a public service token to exercise the deployed public route. It uses normal scope, admission/rate limits and cache behavior, so busy or unauthorized requests remain visible as HTTP errors. No new environment setting or admin-to-public auth bypass is introduced. Deploy the complete `web/` directory, including `playground.js`. See [the web UI guide](docs/guide-web-ui.md#try-it-send-a-real-request) for input formats, limits and token handling.

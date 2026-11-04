@@ -61,3 +61,10 @@ uv run pytest
 - Changing an SGLang flag setting needs a service restart (`docker compose restart sglm`); `POST /admin/restart` only
   restarts the child with the flags the service started with.
 - The rate limit and the in-flight cap are per service.
+
+
+## Try it from the admin page
+
+Open `/admin/` and use **Try it** to call the public API with a service token held only in memory. Runs use normal token scopes, limits and caches; the panel shows HTTP status, latency, responses, cancellation and a curl equivalent with a token placeholder. See [the web UI guide](docs/guide-web-ui.md#try-it-send-a-real-request).
+
+OCR sends an image and prompt as an OpenAI-style multimodal message to `POST /v1/chat/completions`, using model `unlimited-ocr-2`. JSON results are formatted and forwarded SSE is appended live when streaming is selected. Image request data URLs are required by the public API; image and audio responses use Blob URLs. The token's projects list must permit `unlimited-ocr-2`. SGLangModel still requires its Linux GPU backend.

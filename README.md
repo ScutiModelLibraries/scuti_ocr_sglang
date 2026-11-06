@@ -4,7 +4,7 @@ Baidu's [Unlimited OCR 2](https://github.com/baidu/Unlimited-OCR) (MIT license),
 Baidu's SGLang server on an **NVIDIA GPU** as a child process and puts the same admin page, tokens, rate limits, metrics,
 settings and update checks in front of it as `LayaModel`, `MiniCPM52BModel`, `BitNet2BModel`, `TTSPiperModel`,
 `TTSParadeeModel` and `TEMImageModel`. Callers speak SGLang's OpenAI-compatible chat API; the project
-`ToolServices/UnlimitedOCR` is the caller that turns PDFs and images into those requests.
+`ToolServices/Reader` is the caller that turns PDFs and images into those requests.
 
 A token's *projects* list on the admin page limits the models it may use; there is one model, `unlimited-ocr-2`.
 

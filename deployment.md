@@ -17,7 +17,7 @@ docker compose logs -f sglm
 `sglm_lb` (nginx) publishes the port and passes calls to the one `sglm` container. Keep it at one replica: a second copy would load the model again on the same GPU.
 
 `/health` shows `ready: false` until SGLang has loaded the model. Open `http://<host>:9210/admin/` and create a token for each
-caller (for `ToolServices/UnlimitedOCR` set it as `OCR_BACKEND_TOKEN`).
+caller (for `ToolServices/Reader` set it as `OCR_BACKEND_TOKEN`).
 
 | Variable | Default | What it does |
 |---|---|---|

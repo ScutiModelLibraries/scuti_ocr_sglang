@@ -22,7 +22,7 @@ uv run python src/app.py
 Check the wheel name and versions against the `Dockerfile` before running; they are the ones it uses.
 
 ## Settings
-The service reads the real environment, **not** `.env`:
+The service loads `.env` in this folder (copy `.env.example`); a real environment variable wins over it:
 
 | Variable | Default | Effect |
 |---|---|---|

@@ -35,7 +35,7 @@ cd /media/ZimaOS-HD/Apps/OCR_SGLang_Model
 ```
 Create `.env` (deploy option 2 copies yours, or `cp .env.example .env` and edit):
 - `SGLM_ADMIN_PASSWORD`: a real password.
-- `SGLM_PORT=9210` (published on all interfaces; firewall it if the LAN should not reach it, or bind it to
+- `SGLM_PORT=29260` (published on all interfaces; firewall it if the LAN should not reach it, or bind it to
   `127.0.0.1` in the `ports:` line of `ocr_sglang_model_lb` when only callers on the machine need it).
 
 ## 3. Start
@@ -43,21 +43,21 @@ Create `.env` (deploy option 2 copies yours, or `cp .env.example .env` and edit)
 ```bash
 docker compose up -d --build
 docker compose ps
-curl http://127.0.0.1:9210/health
+curl http://127.0.0.1:29260/health
 ```
 The first start downloads about 7 GB of weights into the `ocr_sglang_model_models` volume; `ocr_sglang_model_lb` waits for a healthy service
 (up to 600 s grace).
 
 ## 4. Connect callers
 
-1. Open `http://<machine-ip>:9210/admin/`, sign in with the admin password and create one token per caller
+1. Open `http://<machine-ip>:29260/admin/`, sign in with the admin password and create one token per caller
    (see [guide-web-ui.md](guide-web-ui.md)).
 2. The caller holds the URL and token:
-   - Caller on another machine: `http://<machine-ip>:9210`.
-   - Caller in a Docker stack on the same machine: `http://host.docker.internal:9210`.
+   - Caller on another machine: `http://<machine-ip>:29260`.
+   - Caller in a Docker stack on the same machine: `http://host.docker.internal:29260`.
 3. Try a call from the machine:
    ```bash
-   curl http://127.0.0.1:9210/v1/models -H "X-Internal-Token: sglm_..."
+   curl http://127.0.0.1:29260/v1/models -H "X-Internal-Token: sglm_..."
    ```
 
 ## Updating
@@ -80,7 +80,7 @@ A plain publish (`run.bat`, Deploy, option 1) only updates the `live` branch. Fo
 
 | Symptom | Fix |
 |---|---|
-| Caller cannot reach the service | Check the caller's URL and token, and that `curl http://<machine-ip>:9210/health` works. |
+| Caller cannot reach the service | Check the caller's URL and token, and that `curl http://<machine-ip>:29260/health` works. |
 | nginx 502 after an update | `docker compose restart ocr_sglang_model_lb`. |
 | Permission denied on push | run.bat Deploy option 6. |
-| Port 9210 in use | Another stack on the machine already publishes it. |
+| Port 29260 in use | Another stack on the machine already publishes it. |

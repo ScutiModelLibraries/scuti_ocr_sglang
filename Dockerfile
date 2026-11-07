@@ -22,5 +22,6 @@ RUN python -c "import sys; from huggingface_hub import hf_hub_download; print(hf
 COPY src ./src
 COPY web ./web
 
-EXPOSE 9210
+ENV SGLM_PORT=29260
+EXPOSE 29260
 CMD ["python", "src/app.py"]

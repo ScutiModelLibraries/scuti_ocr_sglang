@@ -10,7 +10,7 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU) in Docker Deskto
 - Internet at the first build (Baidu's SGLang wheel comes from the `baidu/Unlimited-OCR-2` repository on Hugging Face) and at
   the first start (about 7 GB of weights).
 - Disk: the image is large (CUDA devel base, torch and SGLang).
-- Port 9210 free (`SGLM_PORT`).
+- Port 29260 free (`SGLM_PORT`).
 
 ## Steps
 
@@ -18,7 +18,7 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU) in Docker Deskto
    ```bash
    cp .env.example .env
    ```
-   Set `SGLM_ADMIN_PASSWORD` (empty = no auth and no admin page, fine for a local test). Leave `SGLM_PORT=9210`.
+   Set `SGLM_ADMIN_PASSWORD` (empty = no auth and no admin page, fine for a local test). Leave `SGLM_PORT=29260`.
 2. Start:
    ```bash
    docker compose up -d --build
@@ -27,25 +27,25 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU) in Docker Deskto
    (up to 600 s grace). Watch with `docker compose ps` and `docker compose logs -f ocr_sglang_model`.
 3. Check:
    ```bash
-   curl http://127.0.0.1:9210/health
+   curl http://127.0.0.1:29260/health
    ```
    `ready` is `false` until the model has loaded, then `true`.
-4. Open the admin page: `http://127.0.0.1:9210/admin/` (see [guide-web-ui.md](guide-web-ui.md)) and make a token for each caller.
+4. Open the admin page: `http://127.0.0.1:29260/admin/` (see [guide-web-ui.md](guide-web-ui.md)) and make a token for each caller.
 5. Try a call:
    ```bash
-   curl http://127.0.0.1:9210/v1/models -H "X-Internal-Token: sglm_..."
+   curl http://127.0.0.1:29260/v1/models -H "X-Internal-Token: sglm_..."
    ```
    Expect the model list.
 6. Callers connect to the published port. The caller holds the URL and token:
-   - Caller on the host: `http://127.0.0.1:9210`.
-   - Caller in another Docker stack on the same host: `http://host.docker.internal:9210`.
+   - Caller on the host: `http://127.0.0.1:29260`.
+   - Caller in another Docker stack on the same host: `http://host.docker.internal:29260`.
 
 ## Settings
 
 | Variable | Default | What it does |
 |---|---|---|
 | `SGLM_ADMIN_PASSWORD` | empty | Unlocks `/admin/`; with it set, every call except `/health` needs a token. Empty = no auth. |
-| `SGLM_PORT` | `9210` | Port `ocr_sglang_model_lb` publishes. |
+| `SGLM_PORT` | `29260` | Port `ocr_sglang_model_lb` publishes. |
 | `SGLM_NUM_THREAD` | none | Starting value for the CPU threads card. Changes nothing else. |
 
 The other options are on the admin Settings card; `.env.example` lists the matching variables.
@@ -69,7 +69,7 @@ docker compose up -d --build && docker compose restart ocr_sglang_model_lb   # a
 
 | Symptom | Fix |
 |---|---|
-| `address already in use` on 9210 | Another copy (`run.bat`, or the same stack on another compose project) is running. Stop it or change `SGLM_PORT`. |
+| `address already in use` on 29260 | Another copy (`run.bat`, or the same stack on another compose project) is running. Stop it or change `SGLM_PORT`. |
 | `/health` shows `ready: false` for minutes | First start: the weights are downloading or loading. Check `docker compose logs -f ocr_sglang_model`. |
 | 401 Invalid token | The caller's token is missing or revoked; make one on `/admin/`. |
 | Container restarts in a loop | Out of GPU memory. Lower `SGLM_MEM_FRACTION` on the Settings card or free the GPU. |
@@ -80,4 +80,4 @@ docker compose up -d --build && docker compose restart ocr_sglang_model_lb   # a
 | 429 | Too many calls wait (*Calls allowed to wait*) or the token's rate is used up; see `Retry-After`. |
 | The child keeps restarting | It crashes at start; read the log above the restart line. The service tries again every 5 seconds. |
 
-The load balancer also joins external `citadel_core` as `ocr_sglang_model_lb`. Start the Citadel stack first so that network exists; tool services on it use `http://ocr_sglang_model_lb:9210`. Docker project and API image are `ocr_sglang_model` and `ocr_sglang_model:latest`; persistent volumes have explicit `ocr_sglang_model_*` names. Volume migration and rollback instructions are in [CHANGELOG.md](../CHANGELOG.md).
+The load balancer also joins external `citadel_core` as `ocr_sglang_model_lb`. Start the Citadel stack first so that network exists; tool services on it use `http://ocr_sglang_model_lb:29260`. Docker project and API image are `ocr_sglang_model` and `ocr_sglang_model:latest`; persistent volumes have explicit `ocr_sglang_model_*` names. Volume migration and rollback instructions are in [CHANGELOG.md](../CHANGELOG.md).

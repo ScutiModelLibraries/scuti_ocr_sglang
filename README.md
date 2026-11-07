@@ -26,7 +26,7 @@ this service, so callers need no sglang wheel. Errors: 413 over the *Largest req
 or the token's rate is used up, 503 when SGLang is not ready (it takes minutes to load), SGLang's own status otherwise.
 
 ```bash
-curl -H "X-Internal-Token: sglm_..." -H "Content-Type: application/json" -d @request.json http://<host>:9210/v1/chat/completions
+curl -H "X-Internal-Token: sglm_..." -H "Content-Type: application/json" -d @request.json http://<host>:29260/v1/chat/completions
 ```
 
 ## Admin page
@@ -42,7 +42,7 @@ a histogram of how long each `/v1` call took.
 ## Run
 
 ```bash
-docker compose up -d --build        # http://<host>:9210, needs the NVIDIA Container Toolkit
+docker compose up -d --build        # http://<host>:29260, needs the NVIDIA Container Toolkit
 ```
 
 Linux with an NVIDIA GPU only: `run.bat` has no Run option, since SGLang does not run on Windows; its menu only offers Deploy and Build the release ZIP. See `deployment.md`.

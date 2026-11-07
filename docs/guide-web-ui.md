@@ -5,8 +5,8 @@ on the same device, Docker on a deployment device, no Docker). Only the address 
 
 | Run | Address |
 |---|---|
-| Docker on this PC | `http://127.0.0.1:9210/admin/` |
-| Docker on the deployment box | `http://<box-ip>:9210/admin/` |
+| Docker on this PC | `http://127.0.0.1:29260/admin/` |
+| Docker on the deployment box | `http://<box-ip>:29260/admin/` |
 
 If `SGLM_PORT` is changed, use that port.
 
@@ -79,7 +79,7 @@ The muted line says **Replicas: 1**. The page cannot change it; one service owns
 | `Admin password required (set SGLM_ADMIN_PASSWORD)` | The password is empty. Set it and restart. |
 | Token lost | Revoke it and create a new one. |
 | `/health` shows `ready: false` | The SGLang server is not up or not reachable from the container (see [Problems](guide-docker-same-device.md#problems)). |
-| Never expose port 9210 to the internet | It is a LAN tool; use a firewall or VPN for remote access. |
+| Never expose port 29260 to the internet | It is a LAN tool; use a firewall or VPN for remote access. |
 
 ## Limiting a token to a model
 

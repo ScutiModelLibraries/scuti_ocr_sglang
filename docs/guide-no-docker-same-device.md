@@ -27,7 +27,7 @@ Check the wheel name and versions against the `Dockerfile` before running; they 
 | Variable | Default | Effect |
 |---|---|---|
 | `SGLM_HOST` | `127.0.0.1` | Bind address. Use `0.0.0.0` only if other devices must reach it. |
-| `SGLM_PORT` | `9210` | Port. |
+| `SGLM_PORT` | `29260` | Port. |
 | `SGLM_ADMIN_PASSWORD` | empty | Unlocks `/admin/` and requires tokens on every call but `/health`. Empty = no auth. |
 | `SGLM_MODELS_DIR` | `/models` in Docker | Where the weights are kept. Point it at a folder you own. |
 
@@ -35,9 +35,9 @@ The SGLang flags are on the admin Settings card and are read when the service st
 
 ## Check
 ```bash
-curl http://127.0.0.1:9210/health
+curl http://127.0.0.1:29260/health
 ```
 `ready` is `false` until SGLang has loaded the model.
 
 ## Stop
-Ctrl+C. Do not run this and the Docker stack together: both use port 9210.
+Ctrl+C. Do not run this and the Docker stack together: both use port 29260.

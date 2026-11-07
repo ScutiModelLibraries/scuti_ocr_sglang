@@ -1,6 +1,6 @@
 # OCR_SGLang_Model
 
-Baidu's SGLang server for Unlimited OCR 2 on the GPU, behind the shared model-service admin page, tokens and settings. Port 9210, env prefix `SGLM_`, token prefix `sglm_`. Its caller is `AI/ToolServices/Reader`.
+Baidu's SGLang server for Unlimited OCR 2 on the GPU, behind the shared model-service admin page, tokens and settings. Port 29260, env prefix `SGLM_`, token prefix `sglm_`. Its caller is `AI/ToolServices/Reader`.
 
 ## Agent instructions
 This file is the one instruction file for every coding agent; `CLAUDE.md` only imports it (`@AGENTS.md`). Edit this file, never `CLAUDE.md`.

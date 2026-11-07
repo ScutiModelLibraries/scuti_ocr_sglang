@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+### Breaking: common service environment variables
+
+Service-owned environment variables now use `SERVICE_*`. Old names are no longer read.
+Rename old names once in your real `.env`, Compose `environment:` block, and CI/secret settings.
+
+| Old name | New name |
+|---|---|
+| `SGLM_ADMIN_PASSWORD` | `SERVICE_ADMIN_PASSWORD` |
+| `SGLM_HOST` | `SERVICE_HOST` |
+| `SGLM_MAX_BODY_MB` | `SERVICE_MAX_BODY_MB` |
+| `SGLM_MAX_INFLIGHT` | `SERVICE_MAX_INFLIGHT` |
+| `SGLM_MAX_PAGE_TOKENS` | `SERVICE_MAX_PAGE_TOKENS` |
+| `SGLM_MAX_PREFILL_TOKENS` | `SERVICE_MAX_PREFILL_TOKENS` |
+| `SGLM_MAX_RUNNING` | `SERVICE_MAX_RUNNING` |
+| `SGLM_MEM_FRACTION` | `SERVICE_MEM_FRACTION` |
+| `SGLM_MODELS_DIR` | `SERVICE_MODELS_DIR` |
+| `SGLM_MODEL_PATH` | `SERVICE_MODEL_PATH` |
+| `SGLM_NUM_THREAD` | `SERVICE_NUM_THREAD` |
+| `SGLM_PAGE_WINDOW` | `SERVICE_PAGE_WINDOW` |
+| `SGLM_PORT` | `SERVICE_PORT` |
+| `SGLM_REPLICAS` | `SERVICE_REPLICAS` |
+| `SGLM_SAM_BIAS_MB` | `SERVICE_SAM_BIAS_MB` |
+| `SGLM_TOKENS_FILE` | `SERVICE_TOKENS_FILE` |
+| `SGLM_UPDATE_CHECK_HOURS` | `SERVICE_UPDATE_CHECK_HOURS` |
+| `SGLM_WARM` | `SERVICE_WARM` |
+| `SGLM_WEB_DIR` | `SERVICE_WEB_DIR` |
+
 - Default HTTP port moves from 9210 to 29260. Update explicit old ports in your real `.env`, saved tool-service `backends.json` connections, and browser/MCP client configurations once. Compose now uses 29260 inside API replicas and nginx; deployments using the old Compose default must recreate containers. A custom host-port override stays in effect until you change it; container ports still move to 29260.
 
 - Renamed `SGLangModel` to `OCR_SGLang_Model`; Docker project, API image, services, load balancer and volumes now use `ocr_sglang_model` names. Callers on `citadel_core` connect to `ocr_sglang_model_lb` at the existing port.

@@ -34,8 +34,8 @@ git clone -b live <your-repo-url> /media/ZimaOS-HD/Apps/OCR_SGLang_Model
 cd /media/ZimaOS-HD/Apps/OCR_SGLang_Model
 ```
 Create `.env` (deploy option 2 copies yours, or `cp .env.example .env` and edit):
-- `SGLM_ADMIN_PASSWORD`: a real password.
-- `SGLM_PORT=29260` (published on all interfaces; firewall it if the LAN should not reach it, or bind it to
+- `SERVICE_ADMIN_PASSWORD`: a real password.
+- `SERVICE_PORT=29260` (published on all interfaces; firewall it if the LAN should not reach it, or bind it to
   `127.0.0.1` in the `ports:` line of `ocr_sglang_model_lb` when only callers on the machine need it).
 
 ## 3. Start

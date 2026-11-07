@@ -12,7 +12,7 @@ SLEEPER = [sys.executable, "-c", "import time; time.sleep(120)"]  # stands in fo
 @pytest.fixture(autouse=True)
 def _tmp_tokens_file(tmp_path, monkeypatch):
     """Keeps tokens.json and settings.json out of the repo, and a saved setting from leaking into the next test."""
-    monkeypatch.setenv("SGLM_TOKENS_FILE", str(tmp_path / "tokens.json"))
+    monkeypatch.setenv("SERVICE_TOKENS_FILE", str(tmp_path / "tokens.json"))
 
 
 def make_engine(up: bool = True, processor: str | None = "PROC", **options):

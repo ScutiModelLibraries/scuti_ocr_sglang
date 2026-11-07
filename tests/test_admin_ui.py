@@ -27,7 +27,7 @@ def base_url(request):
     state = {"downloaded": False}
     engine = make_engine(up=getattr(request, "param", False), cached_sha=lambda: "new" if state["downloaded"] else "old", remote_sha=lambda: "new",
                          download=lambda: state.update(downloaded=True))
-    config = Config(Path(os.environ["SGLM_TOKENS_FILE"]).with_name("settings.json"), SETTINGS)
+    config = Config(Path(os.environ["SERVICE_TOKENS_FILE"]).with_name("settings.json"), SETTINGS)
     config.set({"update_check_hours": 0, "warm": getattr(request, "param", False)})
     app = create_app(engine, PASSWORD, config=config)
     with socket.socket() as probe:

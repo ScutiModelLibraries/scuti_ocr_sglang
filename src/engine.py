@@ -95,7 +95,7 @@ def with_processor(body: bytes, processor: str | None) -> bytes:
 
 
 def models_dir() -> Path:
-    return Path(os.environ.get("SGLM_MODELS_DIR") or os.environ.get("HF_HOME") or "~/.cache/sglm").expanduser()
+    return Path(os.environ.get("SERVICE_MODELS_DIR") or os.environ.get("HF_HOME") or "~/.cache/sglm").expanduser()
 
 
 def _revision_file() -> Path:

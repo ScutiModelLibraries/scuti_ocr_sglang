@@ -31,7 +31,7 @@ curl -H "X-Internal-Token: sglm_..." -H "Content-Type: application/json" -d @req
 
 ## Admin page
 
-`/admin/` (password `SGLM_ADMIN_PASSWORD`): tokens with model scope, rate limit and expiry, usage numbers, the CPU threads
+`/admin/` (password `SERVICE_ADMIN_PASSWORD`): tokens with model scope, rate limit and expiry, usage numbers, the CPU threads
 card (only a number kept for the page), the Settings card and the Updates card. Settings marked "applies after a restart"
 are SGLang flags (model, GPU memory share, requests at once, prefill tokens, page window, page token cap, attention bias
 chunk) and the start-with-the-service switch: they are read when the service starts. **Check now** compares the Hub

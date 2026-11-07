@@ -10,7 +10,7 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU) in Docker Deskto
 - Internet at the first build (Baidu's SGLang wheel comes from the `baidu/Unlimited-OCR-2` repository on Hugging Face) and at
   the first start (about 7 GB of weights).
 - Disk: the image is large (CUDA devel base, torch and SGLang).
-- Port 29260 free (`SGLM_PORT`).
+- Port 29260 free (`SERVICE_PORT`).
 
 ## Steps
 
@@ -18,7 +18,7 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU) in Docker Deskto
    ```bash
    cp .env.example .env
    ```
-   Set `SGLM_ADMIN_PASSWORD` (empty = no auth and no admin page, fine for a local test). Leave `SGLM_PORT=29260`.
+   Set `SERVICE_ADMIN_PASSWORD` (empty = no auth and no admin page, fine for a local test). Leave `SERVICE_PORT=29260`.
 2. Start:
    ```bash
    docker compose up -d --build
@@ -44,9 +44,9 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU) in Docker Deskto
 
 | Variable | Default | What it does |
 |---|---|---|
-| `SGLM_ADMIN_PASSWORD` | empty | Unlocks `/admin/`; with it set, every call except `/health` needs a token. Empty = no auth. |
-| `SGLM_PORT` | `29260` | Port `ocr_sglang_model_lb` publishes. |
-| `SGLM_NUM_THREAD` | none | Starting value for the CPU threads card. Changes nothing else. |
+| `SERVICE_ADMIN_PASSWORD` | empty | Unlocks `/admin/`; with it set, every call except `/health` needs a token. Empty = no auth. |
+| `SERVICE_PORT` | `29260` | Port `ocr_sglang_model_lb` publishes. |
+| `SERVICE_NUM_THREAD` | none | Starting value for the CPU threads card. Changes nothing else. |
 
 The other options are on the admin Settings card; `.env.example` lists the matching variables.
 
@@ -69,10 +69,10 @@ docker compose up -d --build && docker compose restart ocr_sglang_model_lb   # a
 
 | Symptom | Fix |
 |---|---|
-| `address already in use` on 29260 | Another copy (`run.bat`, or the same stack on another compose project) is running. Stop it or change `SGLM_PORT`. |
+| `address already in use` on 29260 | Another copy (`run.bat`, or the same stack on another compose project) is running. Stop it or change `SERVICE_PORT`. |
 | `/health` shows `ready: false` for minutes | First start: the weights are downloading or loading. Check `docker compose logs -f ocr_sglang_model`. |
 | 401 Invalid token | The caller's token is missing or revoked; make one on `/admin/`. |
-| Container restarts in a loop | Out of GPU memory. Lower `SGLM_MEM_FRACTION` on the Settings card or free the GPU. |
+| Container restarts in a loop | Out of GPU memory. Lower `SERVICE_MEM_FRACTION` on the Settings card or free the GPU. |
 | `/health` stays `ready: false` | `docker compose logs ocr_sglang_model`. First start: still downloading or loading. Otherwise out of GPU memory or no GPU visible. |
 | The build fails at the wheel step | The wheel path in the Hugging Face repository changed. Set `SGLANG_WHEEL` in the Dockerfile to the new file name. |
 | 503 "The SGLang server is not ready yet" | Same cause as `ready: false`. |

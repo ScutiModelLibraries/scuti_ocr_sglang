@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Admin page: **Connect to this service** card with the addresses other services can use (this page's address, same PC, Docker network, `host.docker.internal`) and every endpoint, each with a Copy button.
 - Admin **Try it** panel: descriptor-driven public API requests, live text streams, JSON/media output, status and latency, cancellation and redacted curl. Auth choice (b): pasted public token stays in memory; normal scope, limits and caches apply. Shared `web/playground.js` is copied across all model and tool services.
 
 - Compose: `sglm_lb` (nginx, single upstream) now publishes the port, so the front door matches the other model services. Still one replica and no replica setting; the proxy does not buffer requests or replies, so large images and `stream: true` pass straight through. `nginx.conf` is published to `live`.

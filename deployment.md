@@ -1,12 +1,26 @@
-# Deployment
+# Deploying SGLangModel
 
-## What you need
+SGLangModel is one HTTP service (port 9210) that runs Baidu's Unlimited OCR 2 on SGLang. `sglm_lb` (nginx) publishes the port and passes calls to the one `sglm` container.
+
+## Requirements
 
 - Linux with Docker Compose v2, an NVIDIA GPU, the NVIDIA driver and the NVIDIA Container Toolkit. Baidu tested an A800 with
   80 GB and states no smaller size; the image is large (CUDA devel base, torch and SGLang).
 - Port 9210 free (`SGLM_PORT`).
 - Internet at the first build (Baidu's SGLang wheel comes from the `baidu/Unlimited-OCR-2` repository on Hugging Face) and at
   the first start (about 7 GB of weights).
+
+## Settings
+
+| Variable | Default | What it does |
+|---|---|---|
+| `SGLM_ADMIN_PASSWORD` | empty | Unlocks `/admin/`; with it set, every call except `/health` needs a token. Empty = no auth. |
+| `SGLM_PORT` | `9210` | Port `sglm_lb` publishes. |
+| `SGLM_NUM_THREAD` | none | Starting value for the CPU threads card. Changes nothing else. |
+
+The other options are on the admin Settings card; `.env.example` lists the matching variables.
+
+## Start
 
 ```bash
 cp .env.example .env     # set SGLM_ADMIN_PASSWORD
@@ -17,15 +31,7 @@ docker compose logs -f sglm
 `sglm_lb` (nginx) publishes the port and passes calls to the one `sglm` container. Keep it at one replica: a second copy would load the model again on the same GPU.
 
 `/health` shows `ready: false` until SGLang has loaded the model. Open `http://<host>:9210/admin/` and create a token for each
-caller (for `ToolServices/Reader` set it as `OCR_BACKEND_TOKEN`).
-
-| Variable | Default | What it does |
-|---|---|---|
-| `SGLM_ADMIN_PASSWORD` | empty | Unlocks `/admin/`; with it set, every call except `/health` needs a token. Empty = no auth. |
-| `SGLM_PORT` | `9210` | Port `sglm_lb` publishes. |
-| `SGLM_NUM_THREAD` | none | Starting value for the CPU threads card. Changes nothing else. |
-
-The other options are on the admin Settings card; `.env.example` lists the matching variables.
+caller (Reader saves it as a connection on its admin page).
 
 ## Memory
 
@@ -39,7 +45,7 @@ changing them. The container gets `shm_size: 16gb` because Baidu's server passes
 The Dockerfile pins the SGLang wheel name (`SGLANG_WHEEL` build argument); a new model release may need a new wheel.
 `tools/deploy.bat` publishes the `live` branch and pushes `.env` to the server.
 
-## Problems
+## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
@@ -50,6 +56,10 @@ The Dockerfile pins the SGLang wheel name (`SGLANG_WHEEL` build argument); a new
 | 429 | Too many calls wait (*Calls allowed to wait*) or the token's rate is used up; see `Retry-After`. |
 | The child keeps restarting | It crashes at start; read the log above the restart line. The service tries again every 5 seconds. |
 
+
+## Releasing
+
+A plain publish (`tools\deploy.bat` option 1) only updates the `live` branch. For a release set `VERSION` (and `pyproject.toml` to the same number), commit, then run `tools\deploy.bat` option R or `py tools\publish_live.py --release`. `tools\make_zip.bat` then builds `zip_versions\SGLangModel-<VERSION>.zip`.
 
 ## Verify with Try it
 

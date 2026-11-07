@@ -22,7 +22,7 @@ uv run python src/app.py
 Check the wheel name and versions against the `Dockerfile` before running; they are the ones it uses.
 
 ## Settings
-The service loads `.env` in this folder (copy `.env.example`); a real environment variable wins over it:
+`run.bat` loads `.env` in this folder (copy `.env.example`) through `--dotenv` and prints the names it loaded, never the values; a real environment variable wins over it. A plain `python src/app.py` does not read `.env`:
 
 | Variable | Default | Effect |
 |---|---|---|

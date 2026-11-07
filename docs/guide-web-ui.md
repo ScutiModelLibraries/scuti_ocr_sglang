@@ -11,12 +11,14 @@ on the same device, Docker on a deployment device, no Docker). Only the address 
 If `SGLM_PORT` is changed, use that port.
 
 ## Before you open it
+
 The page needs the admin password: the value of `SGLM_ADMIN_PASSWORD`.
 - Docker: set it in `.env` next to `docker-compose.yml`, then `docker compose up -d`.
 - Empty password = no auth at all and the page answers `Admin password required (set SGLM_ADMIN_PASSWORD)`. Set
   one to use the page.
 
 ## Sign in and service status
+
 Type the admin password and press **Sign in**. A wrong password shows an inline `Wrong admin password` error.
 The password stays in `sessionStorage` for this browser tab, so reloading restores the session. **Sign out** clears
 the password and any freshly created token. If browser storage is blocked, sign in again after reloading.
@@ -27,6 +29,7 @@ server does not answer yet. Tiles show model readiness, replicas, calls allowed 
 Use **Theme** to cycle between system, light, and dark appearance; this preference is saved in the browser.
 
 ## Tokens
+
 Each calling project gets its own token, so one can be revoked without touching the others.
 - **Create:** type a project name (up to 64 characters) and press **Create token**. The token appears once in
   an accent-tinted box with a **Copy** button and the reminder “Shown once. Copy it before you leave.”
@@ -50,6 +53,7 @@ survive `docker compose down` and rebuilds. Without Docker it is `tokens.json` i
 Tokens are enforced only while `SGLM_ADMIN_PASSWORD` is set.
 
 ## CPU threads
+
 Use the synchronized slider or number field, then **Apply**. Both accept 1 to 256. Apply is disabled and
 shows a busy indicator during saving; a short **Saved** confirmation follows. The page states:
 “Saved to settings.json. Other replicas apply it within a few seconds.”
@@ -62,17 +66,19 @@ shows a busy indicator during saving; a short **Saved** confirmation follows. Th
   to the `.env` value.
 
 ## Replicas and parallel requests (read-only)
+
 This service has one replica: it owns one SGLang process and the GPU. The tiles show it and the calls it lets wait (the in-flight cap). SGLang batches the work.
 The muted line says **Replicas: 1**. The page cannot change it; one service owns one SGLang process.
 
 ## Problems
+
 | Symptom | Fix |
 |---|---|
 | Page does not load | Service not running, wrong port, or blocked by a firewall. Test `/health`. |
 | `Wrong admin password` | Password differs from `SGLM_ADMIN_PASSWORD` in the running container. Recreate it after editing `.env`. |
 | `Admin password required (set SGLM_ADMIN_PASSWORD)` | The password is empty. Set it and restart. |
 | Token lost | Revoke it and create a new one. |
-| `/health` shows `ready: false` | The SGLang server is not up or not reachable from the container (see `deployment.md`). |
+| `/health` shows `ready: false` | The SGLang server is not up or not reachable from the container (see [Problems](guide-docker-same-device.md#problems)). |
 | Never expose port 9210 to the internet | It is a LAN tool; use a firewall or VPN for remote access. |
 
 ## Limiting a token to a model

@@ -4,12 +4,14 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU, Linux) on a sepa
 `/media/ZimaOS-HD/Apps/SGLangModel`). Callers reach it over the published port.
 
 ## Requirements on the machine
+
 - Docker + Compose v2, and ssh access (root over ssh is refused; use the normal user).
 - Linux with an NVIDIA GPU, the NVIDIA driver and the NVIDIA Container Toolkit. Check it: `docker run --rm --gpus all nvidia/cuda:12.6.0-base-ubuntu24.04 nvidia-smi`.
 - This service does not belong on a box without a GPU. The default `deploy.bat` target (`lex@scutiserver1.local`, ZimaOS) has none, so point `DEPLOY_HOST` and `DEPLOY_DIR` at the GPU machine (see step 1).
 - Baidu tested an 80 GB A800 and names no smaller card. The image has never been built here.
 
 ## 1. Publish the code (from your PC)
+
 Run `SGLangModel\tools\deploy.bat`. Menu:
 
 | Option | Does |
@@ -25,6 +27,7 @@ Keep your own target in the git-ignored `tools\deploy.local.bat` (copy `tools\de
 `DEPLOY_HOST`, `DEPLOY_DIR` and `DEPLOY_WEB_PORT` before running. Commit `main` first: publish reads committed `main`.
 
 ## 2. First-time setup on the machine
+
 ```bash
 mkdir -p /media/ZimaOS-HD/Apps
 git clone -b live <your-repo-url> /media/ZimaOS-HD/Apps/SGLangModel
@@ -36,6 +39,7 @@ Create `.env` (deploy option 2 copies yours, or `cp .env.example .env` and edit)
   `127.0.0.1` in the `ports:` line of `sglm_lb` when only callers on the machine need it).
 
 ## 3. Start
+
 ```bash
 docker compose up -d --build
 docker compose ps
@@ -45,6 +49,7 @@ The first start downloads about 7 GB of weights into the `models` volume; `sglm_
 (up to 600 s grace).
 
 ## 4. Connect callers
+
 1. Open `http://<machine-ip>:9210/admin/`, sign in with the admin password and create one token per caller
    (see [guide-web-ui.md](guide-web-ui.md)).
 2. The caller holds the URL and token:
@@ -56,6 +61,7 @@ The first start downloads about 7 GB of weights into the `models` volume; `sglm_
    ```
 
 ## Updating
+
 ```bash
 cd /media/ZimaOS-HD/Apps/SGLangModel
 git pull
@@ -63,7 +69,15 @@ docker compose up -d --build
 docker compose restart sglm_lb
 ```
 
+The Dockerfile pins the SGLang wheel name (`SGLANG_WHEEL` build argument); a new model release may need a new wheel.
+`tools/deploy.bat` publishes the `live` branch and pushes `.env` to the server.
+
+## Releasing
+
+A plain publish (`tools\deploy.bat` option 1) only updates the `live` branch. For a release set `VERSION` (and `pyproject.toml` to the same number), commit, then run `tools\deploy.bat` option R or `py tools\publish_live.py --release`. `tools\make_zip.bat` then builds `zip_versions\SGLangModel-<VERSION>.zip`.
+
 ## Problems
+
 | Symptom | Fix |
 |---|---|
 | Caller cannot reach the service | Check the caller's URL and token, and that `curl http://<machine-ip>:9210/health` works. |

@@ -1,14 +1,19 @@
 # SGLangModel: Docker Desktop on this PC
 
-Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU, Linux) in Docker Desktop on the machine you work on, so other programs on it can call it.
+Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU) in Docker Desktop on the machine you work on, so other programs on it can call it. The server only runs in a Linux container, so on Windows this needs the WSL2 backend with GPU support. There is no native Windows run (see [guide-no-docker-same-device.md](guide-no-docker-same-device.md)).
 
 ## Requirements
-- Docker Desktop with Compose v2 (Windows: WSL2 backend).
+
+- Docker Desktop with Compose v2 and the WSL2 backend (Windows), or Docker with Compose v2 on a Linux host with the NVIDIA driver and the NVIDIA Container Toolkit. The WSL2 route has never been tried here.
 - An NVIDIA GPU with a current driver, and GPU support in Docker Desktop. Check it: `docker run --rm --gpus all nvidia/cuda:12.6.0-base-ubuntu24.04 nvidia-smi` must print your card.
-- This is untested. Baidu's README tests an 80 GB A800 and names no smaller card, so a small laptop GPU will probably run out of memory while loading. The image was never built (see `deployment.md`).
-- Internet on the first start (about 7 GB of weights).
+- This is untested. Baidu's README tests an 80 GB A800 and names no smaller card, so a small laptop GPU will probably run out of memory while loading. The image was never built (see [Memory](#memory)).
+- Internet at the first build (Baidu's SGLang wheel comes from the `baidu/Unlimited-OCR-2` repository on Hugging Face) and at
+  the first start (about 7 GB of weights).
+- Disk: the image is large (CUDA devel base, torch and SGLang).
+- Port 9210 free (`SGLM_PORT`).
 
 ## Steps
+
 1. Configure. In `SGLangModel/`:
    ```bash
    cp .env.example .env
@@ -35,7 +40,24 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU, Linux) in Docker
    - Caller on the host: `http://127.0.0.1:9210`.
    - Caller in another Docker stack on the same host: `http://host.docker.internal:9210`.
 
+## Settings
+
+| Variable | Default | What it does |
+|---|---|---|
+| `SGLM_ADMIN_PASSWORD` | empty | Unlocks `/admin/`; with it set, every call except `/health` needs a token. Empty = no auth. |
+| `SGLM_PORT` | `9210` | Port `sglm_lb` publishes. |
+| `SGLM_NUM_THREAD` | none | Starting value for the CPU threads card. Changes nothing else. |
+
+The other options are on the admin Settings card; `.env.example` lists the matching variables.
+
+## Memory
+
+The SGLang flags come from Baidu's README. If loading or a long document runs out of GPU memory, in this order: lower *Prefill
+tokens per step*, keep *Attention bias chunk* at 64, lower *GPU memory share*, lower *Pages per window*. Restart the service after
+changing them. The container gets `shm_size: 16gb` because Baidu's server passes large crop tensors through `/dev/shm`.
+
 ## Daily use
+
 ```bash
 docker compose ps          # state
 docker compose logs -f sglm
@@ -44,10 +66,16 @@ docker compose up -d --build && docker compose restart sglm_lb   # after a code 
 ```
 
 ## Problems
+
 | Symptom | Fix |
 |---|---|
 | `address already in use` on 9210 | Another copy (`run.bat`, or the same stack on another compose project) is running. Stop it or change `SGLM_PORT`. |
 | `/health` shows `ready: false` for minutes | First start: the weights are downloading or loading. Check `docker compose logs -f sglm`. |
 | 401 Invalid token | The caller's token is missing or revoked; make one on `/admin/`. |
-
 | Container restarts in a loop | Out of GPU memory. Lower `SGLM_MEM_FRACTION` on the Settings card or free the GPU. |
+| `/health` stays `ready: false` | `docker compose logs sglm`. First start: still downloading or loading. Otherwise out of GPU memory or no GPU visible. |
+| The build fails at the wheel step | The wheel path in the Hugging Face repository changed. Set `SGLANG_WHEEL` in the Dockerfile to the new file name. |
+| 503 "The SGLang server is not ready yet" | Same cause as `ready: false`. |
+| 413 | The request is over *Largest request*. |
+| 429 | Too many calls wait (*Calls allowed to wait*) or the token's rate is used up; see `Retry-After`. |
+| The child keeps restarting | It crashes at start; read the log above the restart line. The service tries again every 5 seconds. |

@@ -45,7 +45,7 @@ a histogram of how long each `/v1` call took.
 docker compose up -d --build        # http://<host>:9210, needs the NVIDIA Container Toolkit
 ```
 
-Linux with an NVIDIA GPU only: there is no `run.bat`, since SGLang does not run on Windows. See `deployment.md`.
+Linux with an NVIDIA GPU only: `run.bat` has no Run option, since SGLang does not run on Windows; its menu only offers Deploy and Build the release ZIP. See `deployment.md`.
 
 ## Tests
 

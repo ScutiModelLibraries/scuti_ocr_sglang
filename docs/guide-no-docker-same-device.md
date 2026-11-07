@@ -1,6 +1,6 @@
 # SGLangModel: without Docker
 
-**Not supported on Windows.** Baidu's SGLang server runs on Linux only, so this service has no `run.bat` and the
+**Not supported on Windows.** Baidu's SGLang server runs on Linux only, so `run.bat` has no Run option (only Deploy and Build the release ZIP) and the
 parity docs list it as Docker-only. The steps below are for a Linux machine (or WSL2 with GPU support) with an NVIDIA GPU.
 They follow the `Dockerfile` and have **never been run**.
 

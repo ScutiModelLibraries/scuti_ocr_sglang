@@ -1,4 +1,4 @@
-# SGLangModel: without Docker
+# OCR_SGLang_Model: without Docker
 
 **Not supported on Windows.** Baidu's SGLang server runs on Linux only, so `run.bat` has no Run option (only Deploy and Build the release ZIP) and the
 parity docs list it as Docker-only. The steps below are for a Linux machine (or WSL2 with GPU support) with an NVIDIA GPU.
@@ -12,7 +12,7 @@ They follow the `Dockerfile` and have **never been run**.
 
 ## Steps
 ```bash
-cd SGLangModel
+cd OCR_SGLang_Model
 uv sync --python 3.10 --no-dev
 # Baidu's SGLang build is not on PyPI: the wheel is in their Hugging Face repository.
 uv run python -c "import sys; from huggingface_hub import hf_hub_download; print(hf_hub_download('baidu/Unlimited-OCR-2', sys.argv[1], local_dir='/tmp/wheel'))" "wheel/sglang-0.5.20.dev13+g75b9b06b02-py3-none-any.whl"

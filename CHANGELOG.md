@@ -2,13 +2,19 @@
 
 ## Unreleased
 
+- Renamed `SGLangModel` to `OCR_SGLang_Model`; Docker project, API image, services, load balancer and volumes now use `ocr_sglang_model` names. Callers on `citadel_core` connect to `ocr_sglang_model_lb` at the existing port.
+- Docker volume migration: existing volumes with old names are orphaned; renaming does not move data. Stop the old stack before copying; never use `down -v`. The commands below assume the previous default Compose project name; substitute actual volume names if `-p` or `COMPOSE_PROJECT_NAME` overrode it.
+  - `sglm_models` → `ocr_sglang_model_models`: `docker volume inspect sglm_models && docker volume create ocr_sglang_model_models && docker run --rm -v sglm_models:/from:ro -v ocr_sglang_model_models:/to alpine:3.21 sh -c "cd /from && cp -a . /to/"`
+  - `sglm_tokens` → `ocr_sglang_model_data`: `docker volume inspect sglm_tokens && docker volume create ocr_sglang_model_data && docker run --rm -v sglm_tokens:/from:ro -v ocr_sglang_model_data:/to alpine:3.21 sh -c "cd /from && cp -a . /to/"`
+- To retain an old volume instead, set its top-level volume definition to `external: true` and `name: <old-volume-name>` in a local Compose override. Rollback: stop the renamed stack, restore the previous checkout and folder name, and restart the old stack with its original volumes; copy back newer data first if the renamed stack accepted writes.
+
 - `run.bat` loads `.env` from the service folder for a local run: it passes `--dotenv`, the service prints which variable names it loaded (never the values), and a real environment variable still wins. A plain `python src/app.py` and Docker never read `.env`.
 - Untracked folders now start with `.` or `_`: `zip_versions/` is `_zip_versions/`. A local `voices`, `tem_code` or `zip_versions` folder from an older checkout needs renaming by hand.
 - `run.bat` is now a menu (run the service, deploy, build the release ZIP) and `run.bat run|deploy|zip` skips it. `tools/deploy.bat`, `tools/make_zip.bat` and `tools/deploy.local.example.bat` are gone; the local deploy target is `tools/deploy.local.ini` (copy `tools/deploy.local.example.ini`).
 - Admin page: **Connect to this service** card with the addresses other services can use (this page's address, same PC, Docker network, `host.docker.internal`) and every endpoint, each with a Copy button.
 - Admin **Try it** panel: descriptor-driven public API requests, live text streams, JSON/media output, status and latency, cancellation and redacted curl. Auth choice (b): pasted public token stays in memory; normal scope, limits and caches apply. Shared `web/playground.js` is copied across all model and tool services.
 
-- Compose: `sglm_lb` (nginx, single upstream) now publishes the port, so the front door matches the other model services. Still one replica and no replica setting; the proxy does not buffer requests or replies, so large images and `stream: true` pass straight through. `nginx.conf` is published to `live`.
+- Compose: `ocr_sglang_model_lb` (nginx, single upstream) now publishes the port, so the front door matches the other model services. Still one replica and no replica setting; the proxy does not buffer requests or replies, so large images and `stream: true` pass straight through. `nginx.conf` is published to `live`.
 - Docker: `.dockerignore` keeps `.git`, `.venv`, tests and local state out of the build context (the same file in every model service).
 - `src/updates.py` is now the copy shared with the other model services; this service passes its own admin-page texts.
 

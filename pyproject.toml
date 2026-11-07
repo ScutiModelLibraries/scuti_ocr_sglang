@@ -1,5 +1,5 @@
 [project]
-name = "sglm-service"
+name = "ocr_sglang_model"
 description = "One HTTP service that runs Baidu's SGLang server for Unlimited OCR 2 on the GPU and puts tokens, limits and an admin page in front of it"
 version = "0.1.0"
 license = "MIT"

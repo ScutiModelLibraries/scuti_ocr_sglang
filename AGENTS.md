@@ -1,4 +1,4 @@
-# SGLangModel
+# OCR_SGLang_Model
 
 Baidu's SGLang server for Unlimited OCR 2 on the GPU, behind the shared model-service admin page, tokens and settings. Port 9210, env prefix `SGLM_`, token prefix `sglm_`. Its caller is `AI/ToolServices/Reader`.
 
@@ -14,4 +14,4 @@ This file is the one instruction file for every coding agent; `CLAUDE.md` only i
 - Follow the `model-service-parity` skill. `web/index.html`, `src/tokens.py`, `src/settings.py`, `src/updates.py` and `.dockerignore` are copies shared with the other model services (`python tools/check_sync.py`).
 - The service launches `python -m sglang.launch_server` as a child process (`src/engine.py`) with the flags and `SGLANG_UOCR_*` variables from Baidu's README. Keep them in step with that README when Baidu changes it.
 - The Dockerfile has never been built and the child has never started on a GPU host. Say so in the docs until that is done.
-- One replica only: the service owns one SGLang process and the GPU, so there is no replica setting and `sglm_lb` (nginx) has a single upstream.
+- One replica only: the service owns one SGLang process and the GPU, so there is no replica setting and `ocr_sglang_model_lb` (nginx) has a single upstream.

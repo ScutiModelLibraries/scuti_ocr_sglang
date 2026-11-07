@@ -1,4 +1,4 @@
-# SGLangModel: the admin web UI
+# OCR_SGLang_Model: the admin web UI
 
 One page, `/admin/`, for tokens and CPU threads. It is the same for every way of running the service (Docker
 on the same device, Docker on a deployment device, no Docker). Only the address differs:
@@ -48,7 +48,7 @@ are approximate. Request counts are added to the file with that same write; uses
 counted in memory, so a crash can lose up to a minute of them. Old token files without the field still load and show **never** until next use. A companion
 `tokens.json.lock` file serializes updates across replicas without adding dependencies.
 
-Tokens live in `tokens.json` (`SGLM_TOKENS_FILE`). In Docker that is the `tokens` volume at `/data`, so they
+Tokens live in `tokens.json` (`SGLM_TOKENS_FILE`). In Docker that is the `ocr_sglang_model_data` volume at `/data`, so they
 survive `docker compose down` and rebuilds. Without Docker it is `tokens.json` in the folder the service starts from.
 Tokens are enforced only while `SGLM_ADMIN_PASSWORD` is set.
 
@@ -116,4 +116,4 @@ The browser caps uploads at **10 MiB**, displayed text at **256 KiB**, and binar
 
 ### This service's request
 
-OCR sends an image and prompt as an OpenAI-style multimodal message to `POST /v1/chat/completions`, using model `unlimited-ocr-2`. JSON results are formatted and forwarded SSE is appended live when streaming is selected. Image request data URLs are required by the public API; image and audio responses use Blob URLs. The token's projects list must permit `unlimited-ocr-2`. SGLangModel still requires its Linux GPU backend.
+OCR sends an image and prompt as an OpenAI-style multimodal message to `POST /v1/chat/completions`, using model `unlimited-ocr-2`. JSON results are formatted and forwarded SSE is appended live when streaming is selected. Image request data URLs are required by the public API; image and audio responses use Blob URLs. The token's projects list must permit `unlimited-ocr-2`. OCR_SGLang_Model still requires its Linux GPU backend.

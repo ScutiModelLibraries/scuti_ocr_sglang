@@ -1,7 +1,7 @@
-# SGLangModel: Docker on a deployment machine
+# OCR_SGLang_Model: Docker on a deployment machine
 
 Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU, Linux) on a separate always-on machine (default `lex@scutiserver1.local`, folder
-`/media/ZimaOS-HD/Apps/SGLangModel`). Callers reach it over the published port.
+`/media/ZimaOS-HD/Apps/OCR_SGLang_Model`). Callers reach it over the published port.
 
 ## Requirements on the machine
 
@@ -12,7 +12,7 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU, Linux) on a sepa
 
 ## 1. Publish the code (from your PC)
 
-Run `SGLangModel\run.bat` and choose **Deploy** (or `run.bat deploy`). Menu:
+Run `OCR_SGLang_Model\run.bat` and choose **Deploy** (or `run.bat deploy`). Menu:
 
 | Option | Does |
 |---|---|
@@ -30,13 +30,13 @@ Keep your own target in the git-ignored `tools\deploy.local.ini` (copy `tools\de
 
 ```bash
 mkdir -p /media/ZimaOS-HD/Apps
-git clone -b live <your-repo-url> /media/ZimaOS-HD/Apps/SGLangModel
-cd /media/ZimaOS-HD/Apps/SGLangModel
+git clone -b live <your-repo-url> /media/ZimaOS-HD/Apps/OCR_SGLang_Model
+cd /media/ZimaOS-HD/Apps/OCR_SGLang_Model
 ```
 Create `.env` (deploy option 2 copies yours, or `cp .env.example .env` and edit):
 - `SGLM_ADMIN_PASSWORD`: a real password.
 - `SGLM_PORT=9210` (published on all interfaces; firewall it if the LAN should not reach it, or bind it to
-  `127.0.0.1` in the `ports:` line of `sglm_lb` when only callers on the machine need it).
+  `127.0.0.1` in the `ports:` line of `ocr_sglang_model_lb` when only callers on the machine need it).
 
 ## 3. Start
 
@@ -45,7 +45,7 @@ docker compose up -d --build
 docker compose ps
 curl http://127.0.0.1:9210/health
 ```
-The first start downloads about 7 GB of weights into the `models` volume; `sglm_lb` waits for a healthy service
+The first start downloads about 7 GB of weights into the `ocr_sglang_model_models` volume; `ocr_sglang_model_lb` waits for a healthy service
 (up to 600 s grace).
 
 ## 4. Connect callers
@@ -63,10 +63,10 @@ The first start downloads about 7 GB of weights into the `models` volume; `sglm_
 ## Updating
 
 ```bash
-cd /media/ZimaOS-HD/Apps/SGLangModel
+cd /media/ZimaOS-HD/Apps/OCR_SGLang_Model
 git pull
 docker compose up -d --build
-docker compose restart sglm_lb
+docker compose restart ocr_sglang_model_lb
 ```
 
 The Dockerfile pins the SGLang wheel name (`SGLANG_WHEEL` build argument); a new model release may need a new wheel.
@@ -74,13 +74,13 @@ The Dockerfile pins the SGLang wheel name (`SGLANG_WHEEL` build argument); a new
 
 ## Releasing
 
-A plain publish (`run.bat`, Deploy, option 1) only updates the `live` branch. For a release set `VERSION` (and `pyproject.toml` to the same number), commit, then run `run.bat`, Deploy, option R or `py tools\publish_live.py --release`. `run.bat`, Build the release ZIP, then builds `_zip_versions\SGLangModel-<VERSION>.zip`.
+A plain publish (`run.bat`, Deploy, option 1) only updates the `live` branch. For a release set `VERSION` (and `pyproject.toml` to the same number), commit, then run `run.bat`, Deploy, option R or `py tools\publish_live.py --release`. `run.bat`, Build the release ZIP, then builds `_zip_versions\OCR_SGLang_Model-<VERSION>.zip`.
 
 ## Problems
 
 | Symptom | Fix |
 |---|---|
 | Caller cannot reach the service | Check the caller's URL and token, and that `curl http://<machine-ip>:9210/health` works. |
-| nginx 502 after an update | `docker compose restart sglm_lb`. |
+| nginx 502 after an update | `docker compose restart ocr_sglang_model_lb`. |
 | Permission denied on push | run.bat Deploy option 6. |
 | Port 9210 in use | Another stack on the machine already publishes it. |

@@ -1,6 +1,6 @@
-# Deploying SGLangModel
+# Deploying OCR_SGLang_Model
 
-SGLangModel is one HTTP service (port 9210) that runs Baidu's Unlimited OCR 2 on SGLang. `sglm_lb` (nginx) publishes the port and passes calls to the one `sglm` container.
+OCR_SGLang_Model is one HTTP service (port 9210) that runs Baidu's Unlimited OCR 2 on SGLang. `ocr_sglang_model_lb` (nginx) publishes the port and passes calls to the one `ocr_sglang_model` container.
 
 ## Ways to run it
 

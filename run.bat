@@ -1,5 +1,5 @@
 @echo off
-REM SGLangModel cannot run natively on Windows (Baidu's SGLang server needs Linux). This menu only deploys and builds the release ZIP.
+REM OCR_SGLang_Model cannot run natively on Windows (Baidu's SGLang server needs Linux). This menu only deploys and builds the release ZIP.
 cd /d "%~dp0"
 if /i "%~1"=="run" goto run
 if /i "%~1"=="deploy" goto deploy
@@ -7,7 +7,7 @@ if /i "%~1"=="zip" goto zip
 
 :menu
 echo.
-echo SGLangModel
+echo OCR_SGLang_Model
 echo.
 echo   1  Run the service ^(not available on Windows^)
 echo   2  Deploy ^(publish to live, push .env, release^)
@@ -21,7 +21,7 @@ if errorlevel 2 goto deploy
 goto run
 
 :run
-echo SGLangModel cannot run natively on Windows: Baidu's SGLang server needs Linux. Use Docker, see docs\guide-docker-same-device.md.
+echo OCR_SGLang_Model cannot run natively on Windows: Baidu's SGLang server needs Linux. Use Docker, see docs\guide-docker-same-device.md.
 pause
 exit /b 1
 
@@ -36,7 +36,7 @@ rem git-ignored tools\deploy.local.ini (copy tools\deploy.local.example.ini) so 
 setlocal enabledelayedexpansion
 if exist "%~dp0tools\deploy.local.ini" for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%~dp0tools\deploy.local.ini") do set "%%A=%%B"
 if not defined DEPLOY_HOST set "DEPLOY_HOST=lex@scutiserver1.local"
-if not defined DEPLOY_DIR set "DEPLOY_DIR=/media/ZimaOS-HD/Apps/SGLangModel"
+if not defined DEPLOY_DIR set "DEPLOY_DIR=/media/ZimaOS-HD/Apps/OCR_SGLang_Model"
 if not defined DEPLOY_WEB_PORT set "DEPLOY_WEB_PORT=7681"
 for %%I in ("%~dp0.") do set "ROOT=%%~fI"
 
@@ -101,7 +101,7 @@ echo Done.
 call :d_reminder ".env is on the server. In the web terminal:" "docker compose up -d --build" "(run git pull here first if the code changed)"
 exit /b 0
 
-rem :d_add <path relative to the SGLangModel root, same path on the server>
+rem :d_add <path relative to the OCR_SGLang_Model root, same path on the server>
 :d_add
 if not exist "%ROOT%\%~1" (echo skip    %~1 ^(missing locally^) & exit /b 0)
 >>"%LIST%" echo %~1
@@ -134,16 +134,16 @@ if not "%~3"=="" echo   %~3
 echo ----------------------------
 exit /b 0
 
-rem ---- ZIP: build _zip_versions\SGLangModel-<VERSION>.zip, select it in Explorer, and open GitHub's new-release page for that tag
+rem ---- ZIP: build _zip_versions\OCR_SGLang_Model-<VERSION>.zip, select it in Explorer, and open GitHub's new-release page for that tag
 rem so the zip can be dragged onto it. Run it after the release is tagged (Deploy, option R).
 :zip
 setlocal
 for %%I in ("%~dp0.") do set "ROOT=%%~fI"
 py -3 "%ROOT%\tools\make_zip.py" || python "%ROOT%\tools\make_zip.py" || (echo ZIP creation failed. & pause & exit /b 1)
 set /p VER=<"%ROOT%\VERSION"
-start "" explorer /select,"%ROOT%\_zip_versions\SGLangModel-%VER%.zip"
-start "" "https://github.com/ScutiModelServices/SGLangModel/releases/new?tag=v%VER%"
+start "" explorer /select,"%ROOT%\_zip_versions\OCR_SGLang_Model-%VER%.zip"
+start "" "https://github.com/ScutiModelServices/OCR_SGLang_Model/releases/new?tag=v%VER%"
 echo.
-echo Drag _zip_versions\SGLangModel-%VER%.zip onto the release page, paste the notes, and publish.
+echo Drag _zip_versions\OCR_SGLang_Model-%VER%.zip onto the release page, paste the notes, and publish.
 pause
 exit /b 0

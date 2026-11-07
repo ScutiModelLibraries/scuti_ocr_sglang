@@ -1,9 +1,9 @@
-# SGLangModel
+# OCR_SGLang_Model
 
 Baidu's [Unlimited OCR 2](https://github.com/baidu/Unlimited-OCR) (MIT license), served over HTTP. The container runs
 Baidu's SGLang server on an **NVIDIA GPU** as a child process and puts the same admin page, tokens, rate limits, metrics,
-settings and update checks in front of it as `LayaModel`, `MiniCPM52BModel`, `BitNet2BModel`, `TTSPiperModel`,
-`TTSParadeeModel` and `TEMImageModel`. Callers speak SGLang's OpenAI-compatible chat API; the project
+settings and update checks in front of it as `DSC_Laya_Model`, `CNV_MiniCPM52B_Model`, `CNV_BitNet2B_Model`, `TTS_Piper_Model`,
+`TTS_Paradee_Model` and `IMG_TEM_Model`. Callers speak SGLang's OpenAI-compatible chat API; the project
 `ToolServices/Reader` is the caller that turns PDFs and images into those requests.
 
 A token's *projects* list on the admin page limits the models it may use; there is one model, `unlimited-ocr-2`.
@@ -56,9 +56,9 @@ uv run pytest
 
 ## Limits worth knowing
 
-- One replica behind `sglm_lb` (nginx, the same front door as the other model services). The container owns one SGLang process and the GPU; SGLang batches requests itself, so do not scale `sglm`.
+- One replica behind `ocr_sglang_model_lb` (nginx, the same front door as the other model services). The container owns one SGLang process and the GPU; SGLang batches requests itself, so do not scale `ocr_sglang_model`.
 - The first start downloads about 7 GB, and loading takes minutes: `/health` shows `ready: false` until then.
-- Changing an SGLang flag setting needs a service restart (`docker compose restart sglm`); `POST /admin/restart` only
+- Changing an SGLang flag setting needs a service restart (`docker compose restart ocr_sglang_model`); `POST /admin/restart` only
   restarts the child with the flags the service started with.
 - The rate limit and the in-flight cap are per service.
 
@@ -66,7 +66,7 @@ uv run pytest
 
 Open `/admin/` and use **Try it** to call the public API with a service token held only in memory. Runs use normal token scopes, limits and caches; the panel shows HTTP status, latency, responses, cancellation and a curl equivalent with a token placeholder. See [the web UI guide](docs/guide-web-ui.md#try-it-send-a-real-request).
 
-OCR sends an image and prompt as an OpenAI-style multimodal message to `POST /v1/chat/completions`, using model `unlimited-ocr-2`. JSON results are formatted and forwarded SSE is appended live when streaming is selected. Image request data URLs are required by the public API; image and audio responses use Blob URLs. The token's projects list must permit `unlimited-ocr-2`. SGLangModel still requires its Linux GPU backend.
+OCR sends an image and prompt as an OpenAI-style multimodal message to `POST /v1/chat/completions`, using model `unlimited-ocr-2`. JSON results are formatted and forwarded SSE is appended live when streaming is selected. Image request data URLs are required by the public API; image and audio responses use Blob URLs. The token's projects list must permit `unlimited-ocr-2`. OCR_SGLang_Model still requires its Linux GPU backend.
 
 ## Documentation
 

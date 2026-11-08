@@ -47,7 +47,7 @@ Weights load only from downloaded files. An empty installation still serves `/ad
 docker compose up -d --build        # http://<host>:29260, needs the NVIDIA Container Toolkit
 ```
 
-Linux with an NVIDIA GPU only: `run.bat` has no Run option, since SGLang does not run on Windows; its menu only offers Deploy and Build the release ZIP. See `deployment.md`.
+Linux with an NVIDIA GPU only: `run.bat` is the usual menu, but its Run option only reports that SGLang does not run on Windows; Deploy and Build the release ZIP work. See `deployment.md`.
 
 ## Tests
 

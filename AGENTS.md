@@ -8,7 +8,7 @@ This file is the one instruction file for every coding agent; `CLAUDE.md` only i
 ## Commands (from this folder, venv `.venv`, managed by uv)
 - Install: `uv sync` (`winget install astral-sh.uv` if uv is missing)
 - Test: `uv run pytest -q` (no GPU or sglang needed: the child is a sleeping Python process and SGLang is a fake). Set `UV_CACHE_DIR=.uv_cache UV_LINK_MODE=copy`.
-- Run: `docker compose up -d --build` (no native Windows run: `run.bat` only deploys and builds the ZIP)
+- Run: `docker compose up -d --build` (no native Windows run: the `run.bat` Run option only reports that; Deploy and ZIP work)
 
 ## Rules
 - Load downloaded weights only. Startup, warm-up and inference never download; only the authenticated Updates Download callback may fetch weights. Missing weights keep health/admin available and inference returns 503 with an admin Download hint.

@@ -1,6 +1,6 @@
 # OCR_SGLang_Model: without Docker
 
-**Not supported on Windows.** Baidu's SGLang server runs on Linux only, so `run.bat` has no Run option (only Deploy and Build the release ZIP) and the
+**Not supported on Windows.** Baidu's SGLang server runs on Linux only, so the `run.bat` Run option only reports that (Deploy and Build the release ZIP work) and the
 parity docs list it as Docker-only. The steps below are for a Linux machine (or WSL2 with GPU support) with an NVIDIA GPU.
 They follow the `Dockerfile` and have **never been run**.
 
@@ -22,7 +22,7 @@ uv run python src/app.py
 Check the wheel name and versions against the `Dockerfile` before running; they are the ones it uses.
 
 ## Settings
-`run.bat` loads `.env` in this folder (copy `.env.example`) through `--dotenv` and prints the names it loaded, never the values; a real environment variable wins over it. A plain `python src/app.py` does not read `.env`:
+`python src/app.py --dotenv` loads `.env` in this folder (copy `.env.example`) and prints the names it loaded, never the values; a real environment variable wins over it. Without `--dotenv` (and `run.bat` has no Run on Windows) `.env` is not read:
 
 | Variable | Default | Effect |
 |---|---|---|

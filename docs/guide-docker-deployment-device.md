@@ -45,7 +45,7 @@ docker compose up -d --build
 docker compose ps
 curl http://127.0.0.1:29260/health
 ```
-The first start downloads about 7 GB of weights into the `ocr_sglang_model_models` volume; `ocr_sglang_model_lb` waits for a healthy service
+The admin Download installs about 7 GB of weights into the `ocr_sglang_model_models` volume; `ocr_sglang_model_lb` waits for a healthy service
 (up to 600 s grace).
 
 ## 4. Connect callers
@@ -84,3 +84,5 @@ A plain publish (`run.bat`, Deploy, option 1) only updates the `live` branch. Fo
 | nginx 502 after an update | `docker compose restart ocr_sglang_model_lb`. |
 | Permission denied on push | run.bat Deploy option 6. |
 | Port 29260 in use | Another stack on the machine already publishes it. |
+
+Before first inference, follow [Downloaded weights](guide-web-ui.md#downloaded-weights): open `/admin/` → Updates → Download. Startup never downloads weights.

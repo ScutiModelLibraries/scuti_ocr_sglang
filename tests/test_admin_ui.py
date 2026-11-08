@@ -102,7 +102,7 @@ def test_updates_card_checks_and_downloads(page):
     sync_api.expect(page.locator("#update-list")).to_contain_text("m")
     page.click("#update-weights")
     sync_api.expect(page.locator("#update-note")).to_contain_text("The SGLang server restarted")
-    sync_api.expect(page.locator("#update-weights")).to_be_hidden()
+    sync_api.expect(page.locator("#update-weights")).to_be_visible()
 
 
 def test_token_can_be_limited_to_projects(page):

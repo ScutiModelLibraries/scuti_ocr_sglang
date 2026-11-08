@@ -39,6 +39,8 @@ class EngineError(RuntimeError):
 def server_env(options: dict[str, Any]) -> dict[str, str]:
     """The SGLANG_UOCR_* variables of Baidu's README, from the settings."""
     return {
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
         "SGLANG_UOCR_EANABLE_DOC_LIMIT": "1" if options["page_window"] > 0 else "0",  # spelled as in the README
         "SGLANG_UOCR_DOC_GUNDAM_PAGE_WINDOW": str(options["page_window"] or 10),
         "SGLANG_UOCR_DOC_BASE_PAGE_WINDOW": str(options["page_window"] or 10),
@@ -98,6 +100,19 @@ def models_dir() -> Path:
     return Path(os.environ.get("SERVICE_MODELS_DIR") or os.environ.get("HF_HOME") or "~/.cache/sglm").expanduser()
 
 
+def local_model_path(model: str) -> str:
+    """Resolve a local directory or cached Hub snapshot without downloading."""
+    path = Path(model).expanduser()
+    if path.is_dir():
+        return str(path.resolve())
+    from huggingface_hub import snapshot_download
+    try:
+        return snapshot_download(model, revision=_cached_sha() if model == HF_REPO else None,
+                                 cache_dir=str(models_dir() / "hub"), local_files_only=True)
+    except (OSError, ValueError):
+        raise EngineError("Model weights are not downloaded. Ask an admin to press Download on the Updates card.", 503) from None
+
+
 def _revision_file() -> Path:
     return models_dir() / ".sglm-revision"
 
@@ -121,7 +136,7 @@ def _download() -> None:
     from huggingface_hub import snapshot_download
 
     sha = _remote_sha()
-    snapshot_download(HF_REPO)
+    snapshot_download(HF_REPO, revision=sha, cache_dir=str(models_dir() / "hub"))
     models_dir().mkdir(parents=True, exist_ok=True)
     _revision_file().write_text(sha, "utf-8")
 
@@ -162,8 +177,16 @@ class SGLangEngine:
         """Starts the child process (nothing happens while it runs). It is restarted by `supervise` if it dies."""
         self._wanted = True
         if not self.running:
-            _log.info("Starting SGLang: %s", " ".join(self._command[:4]))
-            self._process = await asyncio.create_subprocess_exec(*self._command, env={**os.environ, **self._env})
+            command = list(self._command)
+            if "--model-path" in command:
+                index = command.index("--model-path") + 1
+                try:
+                    command[index] = await asyncio.to_thread(local_model_path, command[index])
+                except EngineError:
+                    self.ready = False
+                    return
+            _log.info("Starting SGLang: %s", " ".join(command[:4]))
+            self._process = await asyncio.create_subprocess_exec(*command, env={**os.environ, **self._env, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
 
     async def stop(self) -> None:
         self._wanted = False
@@ -207,7 +230,7 @@ class SGLangEngine:
     async def forward(self, path: str, body: bytes | None, content_type: str | None) -> httpx.Response:
         """Sends a call to the child and returns its response, not yet read (stream it, then close it)."""
         if not self.ready:
-            raise EngineError("The SGLang server is not ready yet", 503)
+            raise EngineError("Model is not ready. Ask an admin to press Download on the Updates card if weights are missing.", 503)
         if self._processor is False:
             self._processor = self._processor_of()
         if body is not None and path == "/v1/chat/completions":

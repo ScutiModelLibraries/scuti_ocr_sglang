@@ -27,5 +27,5 @@ SETTINGS = [
     Setting("sam_bias_mb", "Attention bias chunk (MB)", "int", 64, "SERVICE_SAM_BIAS_MB", 1, 2048, restart=True,
             help="Baidu's default of 512 can run out of memory in one allocation; 64 gives the same result with a lower peak"),
     Setting("warm", "Start SGLang with the service", "bool", True, "SERVICE_WARM", restart=True,
-            help="Off = start it with POST /admin/restart. Loading takes minutes and the first start downloads about 7 GB"),
+            help="Off = start it with POST /admin/restart. Loading downloaded weights takes minutes; admin Download installs about 7 GB"),
 ]

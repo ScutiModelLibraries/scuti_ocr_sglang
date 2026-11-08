@@ -7,7 +7,7 @@ They follow the `Dockerfile` and have **never been run**.
 ## Requirements
 - Linux, an NVIDIA GPU and driver, CUDA 12.6 with `nvcc` (SGLang compiles some kernels at run time).
 - Python 3.10 (Baidu's wheel is built for it) and uv.
-- Internet on the first start (about 7 GB of weights).
+- Internet for admin Download (about 7 GB) and online version checks; loading itself is local only.
 - Baidu tested an 80 GB A800 and names no smaller card.
 
 ## Steps
@@ -41,3 +41,5 @@ curl http://127.0.0.1:29260/health
 
 ## Stop
 Ctrl+C. Do not run this and the Docker stack together: both use port 29260.
+
+Before first inference, follow [Downloaded weights](guide-web-ui.md#downloaded-weights): open `/admin/` → Updates → Download. Startup never downloads weights.

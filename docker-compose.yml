@@ -2,7 +2,7 @@
 # admin page in front, and one nginx (ocr_sglang_model_lb) as the front door like the other model services. One replica only: the
 # container owns one SGLang process and the GPU, so there is no replica setting. Callers use http://<host>:29260
 # and send OpenAI-style chat calls to /v1/chat/completions.
-# Needs an NVIDIA GPU and the NVIDIA Container Toolkit. The first start downloads about 7 GB into the models volume.
+# Needs an NVIDIA GPU and the NVIDIA Container Toolkit. Admin Download installs about 7 GB into the models volume.
 # Start:  docker compose up -d --build
 
 name: ocr_sglang_model
@@ -30,7 +30,7 @@ services:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:29260/health')"]
       interval: 15s
       timeout: 5s
-      start_period: 600s
+      start_period: 300s
     networks: [ocr_sglang_model]
 
   ocr_sglang_model_lb:

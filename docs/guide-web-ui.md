@@ -117,3 +117,15 @@ The browser caps uploads at **10 MiB**, displayed text at **256 KiB**, and binar
 ### This service's request
 
 OCR sends an image and prompt as an OpenAI-style multimodal message to `POST /v1/chat/completions`, using model `unlimited-ocr-2`. JSON results are formatted and forwarded SSE is appended live when streaming is selected. Image request data URLs are required by the public API; image and audio responses use Blob URLs. The token's projects list must permit `unlimited-ocr-2`. OCR_SGLang_Model still requires its Linux GPU backend.
+
+## Downloaded weights
+
+Weights load only from downloaded files. An empty installation still serves `/admin/` and `/health` with `ready: false`; inference returns 503. Open `/admin/` → **Updates** → **Download** before the first inference. Checks run online without downloading; only an admin Download replaces weights and reloads replicas.
+
+Alternatively, use the authenticated admin download route (replace the password placeholder):
+
+```bash
+curl -X POST http://127.0.0.1:29260/admin/updates/weights -H "X-Internal-Token: <ADMIN_PASSWORD>"
+```
+
+The Updates card shows the downloaded and online versions and reports when a newer version is available. A pinned file or local import has no online newer-version comparison. Download runs only when requested by an admin.

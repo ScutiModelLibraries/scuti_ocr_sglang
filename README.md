@@ -41,6 +41,8 @@ a histogram of how long each `/v1` call took.
 
 ## Run
 
+Weights load only from downloaded files. An empty installation still serves `/admin/` and `/health` with `ready: false`; inference returns 503. Open `/admin/` → **Updates** → **Download** before the first inference. Checks run online without downloading; only an admin Download replaces weights and reloads replicas.
+
 ```bash
 docker compose up -d --build        # http://<host>:29260, needs the NVIDIA Container Toolkit
 ```
@@ -57,7 +59,7 @@ uv run pytest
 ## Limits worth knowing
 
 - One replica behind `ocr_sglang_model_lb` (nginx, the same front door as the other model services). The container owns one SGLang process and the GPU; SGLang batches requests itself, so do not scale `ocr_sglang_model`.
-- The first start downloads about 7 GB, and loading takes minutes: `/health` shows `ready: false` until then.
+- The admin Download installs about 7 GB, and loading takes minutes: `/health` shows `ready: false` until then.
 - Changing an SGLang flag setting needs a service restart (`docker compose restart ocr_sglang_model`); `POST /admin/restart` only
   restarts the child with the flags the service started with.
 - The rate limit and the in-flight cap are per service.

@@ -86,3 +86,57 @@ def test_forward_refuses_until_the_child_is_ready_and_a_dead_one_is_503():
         assert await dead.probe() is False
 
     asyncio.run(scenario())
+
+
+def test_child_always_has_hugging_face_offline_mode():
+    env = server_env(OPTIONS)
+    assert env["HF_HUB_OFFLINE"] == "1"
+    assert env["TRANSFORMERS_OFFLINE"] == "1"
+
+
+def test_missing_snapshot_never_starts_child_or_downloads(monkeypatch):
+    import engine as module
+    def absent(path):
+        raise EngineError("Model weights are not downloaded. Ask an admin to press Download on the Updates card.", 503)
+    monkeypatch.setattr(module, "local_model_path", absent)
+    async def scenario():
+        engine = make_engine(cached_sha=lambda: None)
+        engine._command = server_command(OPTIONS)
+        await engine.start()
+        assert not engine.running and not engine.ready
+        with pytest.raises(EngineError, match="Download") as caught:
+            await engine.forward("/v1/models", None, None)
+        assert caught.value.status == 503
+        await engine.close()
+    asyncio.run(scenario())
+
+
+def test_local_model_lookup_is_cache_only(monkeypatch):
+    import huggingface_hub
+    import engine as module
+    def cached(repo, **options):
+        assert options["local_files_only"] is True
+        return "downloaded-snapshot"
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", cached)
+    assert module.local_model_path("org/missing-model") == "downloaded-snapshot"
+
+
+def test_child_uses_local_snapshot_and_forces_offline_even_with_online_env(monkeypatch):
+    from types import SimpleNamespace
+    import engine as module
+    seen = {}
+    monkeypatch.setattr(module, "local_model_path", lambda path: "/downloaded/snapshot")
+    async def spawn(*command, **options):
+        seen.update(command=command, env=options["env"])
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", spawn)
+    async def scenario():
+        engine = make_engine()
+        engine._command = server_command(OPTIONS)
+        engine._env = {"HF_HUB_OFFLINE": "0", "TRANSFORMERS_OFFLINE": "0"}
+        await engine.start()
+        await engine.close()
+    asyncio.run(scenario())
+    index = seen["command"].index("--model-path") + 1
+    assert seen["command"][index] == "/downloaded/snapshot"
+    assert seen["env"]["HF_HUB_OFFLINE"] == seen["env"]["TRANSFORMERS_OFFLINE"] == "1"

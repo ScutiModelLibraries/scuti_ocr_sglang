@@ -8,7 +8,7 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU) in Docker Deskto
 - An NVIDIA GPU with a current driver, and GPU support in Docker Desktop. Check it: `docker run --rm --gpus all nvidia/cuda:12.6.0-base-ubuntu24.04 nvidia-smi` must print your card.
 - This is untested. Baidu's README tests an 80 GB A800 and names no smaller card, so a small laptop GPU will probably run out of memory while loading. The image was never built (see [Memory](#memory)).
 - Internet at the first build (Baidu's SGLang wheel comes from the `baidu/Unlimited-OCR-2` repository on Hugging Face) and at
-  the first start (about 7 GB of weights).
+  admin Download (about 7 GB of weights).
 - Disk: the image is large (CUDA devel base, torch and SGLang).
 - Port 29260 free (`SERVICE_PORT`).
 
@@ -23,7 +23,7 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU) in Docker Deskto
    ```bash
    docker compose up -d --build
    ```
-   The first start downloads about 7 GB of weights into the `ocr_sglang_model_models` volume. `ocr_sglang_model_lb` starts only after the service is healthy
+   The admin Download installs about 7 GB of weights into the `ocr_sglang_model_models` volume. `ocr_sglang_model_lb` starts only after the service is healthy
    (up to 600 s grace). Watch with `docker compose ps` and `docker compose logs -f ocr_sglang_model`.
 3. Check:
    ```bash
@@ -70,10 +70,10 @@ docker compose up -d --build && docker compose restart ocr_sglang_model_lb   # a
 | Symptom | Fix |
 |---|---|
 | `address already in use` on 29260 | Another copy (`run.bat`, or the same stack on another compose project) is running. Stop it or change `SERVICE_PORT`. |
-| `/health` shows `ready: false` for minutes | First start: the weights are downloading or loading. Check `docker compose logs -f ocr_sglang_model`. |
+| `/health` shows `ready: false` for minutes | Download weights from the Updates card, then wait for loading. Check `docker compose logs -f ocr_sglang_model`. |
 | 401 Invalid token | The caller's token is missing or revoked; make one on `/admin/`. |
 | Container restarts in a loop | Out of GPU memory. Lower `SERVICE_MEM_FRACTION` on the Settings card or free the GPU. |
-| `/health` stays `ready: false` | `docker compose logs ocr_sglang_model`. First start: still downloading or loading. Otherwise out of GPU memory or no GPU visible. |
+| `/health` stays `ready: false` | `docker compose logs ocr_sglang_model`. Download weights from the Updates card, then wait for loading. Otherwise out of GPU memory or no GPU visible. |
 | The build fails at the wheel step | The wheel path in the Hugging Face repository changed. Set `SGLANG_WHEEL` in the Dockerfile to the new file name. |
 | 503 "The SGLang server is not ready yet" | Same cause as `ready: false`. |
 | 413 | The request is over *Largest request*. |
@@ -81,3 +81,5 @@ docker compose up -d --build && docker compose restart ocr_sglang_model_lb   # a
 | The child keeps restarting | It crashes at start; read the log above the restart line. The service tries again every 5 seconds. |
 
 The load balancer also joins external `citadel_core` as `ocr_sglang_model_lb`. Start the Citadel stack first so that network exists; tool services on it use `http://ocr_sglang_model_lb:29260`. Docker project and API image are `ocr_sglang_model` and `ocr_sglang_model:latest`; persistent volumes have explicit `ocr_sglang_model_*` names. Volume migration and rollback instructions are in [CHANGELOG.md](../CHANGELOG.md).
+
+Before first inference, follow [Downloaded weights](guide-web-ui.md#downloaded-weights): open `/admin/` → Updates → Download. Startup never downloads weights.

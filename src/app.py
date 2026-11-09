@@ -58,11 +58,11 @@ def create_app(client: SGLangEngine | None = None, admin_password: str | None = 
                tokens: TokenStore | None = None, warm: bool = False,
                updates: Updates | None = None, check_hours: float = 0, max_inflight: int | None = None,
                max_body_mb: int = 512, config: settings.Config | None = None) -> FastAPI:
-    """`admin_password` (SGLM_ADMIN_PASSWORD) unlocks /admin/, where each caller gets a token of its own; when it
+    """`admin_password` (SERVICE_ADMIN_PASSWORD) unlocks /admin/, where each caller gets a token of its own; when it
     is set, every call except /health must send one of those tokens in the X-Internal-Token header. Unset = no
-    auth at all (local use only). `tokens` holds the tokens (SGLM_TOKENS_FILE). `config` (the admin page's settings)
+    auth at all (local use only). `tokens` holds the tokens (SERVICE_TOKENS_FILE). `config` (the admin page's settings)
     replaces `warm`, `check_hours`, `max_inflight` and `max_body_mb` and keeps them live; without it they stay fixed."""
-    tokens = tokens or TokenStore(os.environ.get("SGLM_TOKENS_FILE", "tokens.json"))
+    tokens = tokens or TokenStore(os.environ.get("SERVICE_TOKENS_FILE", "tokens.json"))
     if client is None:
         options = {spec.key: config.get(spec.key) for spec in SETTINGS} if config else {spec.key: spec.default for spec in SETTINGS}
         client = SGLangEngine(server_command(options), server_env(options))
@@ -71,7 +71,7 @@ def create_app(client: SGLangEngine | None = None, admin_password: str | None = 
     def inflight_limit() -> int:
         """Calls this service lets wait for the model at once; more get 429. 0 = 4."""
         value = config.get("max_inflight") if config else (
-            max_inflight if max_inflight is not None else int(os.environ.get("SGLM_MAX_INFLIGHT") or 0))
+            max_inflight if max_inflight is not None else int(os.environ.get("SERVICE_MAX_INFLIGHT") or 0))
         return value or 4
 
     def body_limit() -> int:
@@ -145,7 +145,7 @@ def create_app(client: SGLangEngine | None = None, admin_password: str | None = 
 
     def admin(x_internal_token: str = Header("")) -> None:
         if not admin_password or not hmac.compare_digest(x_internal_token, admin_password):
-            raise HTTPException(401, "Admin password required (set SGLM_ADMIN_PASSWORD)")
+            raise HTTPException(401, "Admin password required (set SERVICE_ADMIN_PASSWORD)")
 
     app = FastAPI(title="SGLang service for Unlimited OCR 2", lifespan=lifespan)
 
@@ -296,7 +296,7 @@ def create_app(client: SGLangEngine | None = None, admin_password: str | None = 
             raise HTTPException(404, "No such token")
         return {"ok": True}
 
-    web = Path(os.environ.get("SGLM_WEB_DIR", Path(__file__).resolve().parents[1] / "web"))
+    web = Path(os.environ.get("SERVICE_WEB_DIR", Path(__file__).resolve().parents[1] / "web"))
     if web.is_dir():
         app.mount("/admin", StaticFiles(directory=web, html=True))
 
@@ -304,19 +304,38 @@ def create_app(client: SGLangEngine | None = None, admin_password: str | None = 
 
 
 def main() -> None:
+    import sys
+
     import uvicorn
 
-    store = TokenStore(os.environ.get("SGLM_TOKENS_FILE", "tokens.json"))
+    if "--dotenv" in sys.argv[1:]:  # run.bat asks for it; a plain `python src/app.py` and Docker never read .env
+        env_file = Path(__file__).resolve().parents[1] / ".env"
+        if env_file.is_file():
+            names = settings.load_env_file(env_file)
+            print(f".env: loaded {', '.join(names) or 'no variables'} (names only; a real environment variable wins)", flush=True)
+        else:
+            print(".env: no file in the service folder", flush=True)
+    settings.apply_models_dir()  # SERVICE_MODELS_DIR -> HF_HOME / OLLAMA_MODELS
+
+    store = TokenStore(os.environ.get("SERVICE_TOKENS_FILE", "tokens.json"))
     config = settings.Config(store.settings_path, SETTINGS)
     options = {spec.key: config.get(spec.key) for spec in SETTINGS}
     client = SGLangEngine(server_command(options), server_env(options))
     saved = settings.load(store.settings_path)
-    threads = saved.get("num_thread") or os.environ.get("SGLM_NUM_THREAD", "").strip()
+    threads = saved.get("num_thread") or os.environ.get("SERVICE_NUM_THREAD", "").strip()
     if threads:
         client.num_thread = int(threads)
-    app = create_app(client=client, admin_password=os.environ.get("SGLM_ADMIN_PASSWORD") or None,
+    app = create_app(client=client, admin_password=os.environ.get("SERVICE_ADMIN_PASSWORD") or None,
                      tokens=store, config=config)
-    uvicorn.run(app, host=os.environ.get("SGLM_HOST", "127.0.0.1"), port=int(os.environ.get("SGLM_PORT", "9210")))
+    host, port = os.environ.get("SERVICE_HOST", "127.0.0.1"), int(os.environ.get("SERVICE_PORT", "29260"))
+
+    class Server(uvicorn.Server):
+        async def startup(self, sockets=None):
+            await super().startup(sockets)  # after uvicorn's own "running on" line
+            shown = "127.0.0.1" if host in ("0.0.0.0", "::") else host
+            print(f"INFO:     Admin page: http://{shown}:{port}/admin/", flush=True)
+
+    Server(uvicorn.Config(app, host=host, port=port)).run()
 
 
 if __name__ == "__main__":

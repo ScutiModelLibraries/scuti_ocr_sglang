@@ -7,7 +7,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends python3.10 python3.10-venv python3.10-dev build-essential curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.13.6 /uv /usr/local/bin/uv
-ENV SGLM_WEB_DIR=/app/web SGLM_TOKENS_FILE=/data/tokens.json SGLM_MODELS_DIR=/models HF_HOME=/models SGLM_HOST=0.0.0.0 \
+ENV SERVICE_WEB_DIR=/app/web SERVICE_TOKENS_FILE=/data/tokens.json SERVICE_MODELS_DIR=/models HF_HOME=/models SERVICE_HOST=0.0.0.0 \
     PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv UV_PYTHON=python3.10 PATH="/opt/venv/bin:$PATH"
 WORKDIR /app
 
@@ -22,5 +22,6 @@ RUN python -c "import sys; from huggingface_hub import hf_hub_download; print(hf
 COPY src ./src
 COPY web ./web
 
-EXPOSE 9210
+ENV SERVICE_PORT=29260
+EXPOSE 29260
 CMD ["python", "src/app.py"]

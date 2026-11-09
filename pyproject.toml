@@ -1,11 +1,12 @@
 [project]
-name = "sglm-service"
+name = "ocr_sglang_model"
 description = "One HTTP service that runs Baidu's SGLang server for Unlimited OCR 2 on the GPU and puts tokens, limits and an admin page in front of it"
 version = "0.1.0"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"  # Baidu's SGLang wheel is built for Python 3.10
 dependencies = [
+    "python-dotenv==1.2.2",
     "fastapi>=0.115",
     "uvicorn>=0.30",
     "httpx>=0.27",  # talks to the SGLang child process

@@ -136,7 +136,11 @@ def _download() -> None:
     from huggingface_hub import snapshot_download
 
     sha = _remote_sha()
-    snapshot_download(HF_REPO, revision=sha, cache_dir=str(models_dir() / "hub"))
+    from progress import hub_blobs, hub_total, tracking
+
+    cache = str(models_dir() / "hub")
+    with tracking(HF_REPO, hub_total(HF_REPO, sha), hub_blobs(HF_REPO, cache)):
+        snapshot_download(HF_REPO, revision=sha, cache_dir=cache)
     models_dir().mkdir(parents=True, exist_ok=True)
     _revision_file().write_text(sha, "utf-8")
 

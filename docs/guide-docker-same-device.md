@@ -21,7 +21,7 @@ Run Baidu Unlimited OCR 2 on Baidu's SGLang server (NVIDIA GPU) in Docker Deskto
    Set `SERVICE_ADMIN_PASSWORD` (empty = no auth and no admin page, fine for a local test). Leave `SERVICE_PORT=29260`.
 2. Start:
    ```bash
-   docker compose up -d --build
+   docker compose --env-file .env.compose up -d --build
    ```
    The admin Download installs about 7 GB of weights into the `ocr_sglang_model_models` volume. `ocr_sglang_model_lb` starts only after the service is healthy
    (up to 600 s grace). Watch with `docker compose ps` and `docker compose logs -f ocr_sglang_model`.
@@ -62,7 +62,7 @@ changing them. The container gets `shm_size: 16gb` because Baidu's server passes
 docker compose ps          # state
 docker compose logs -f ocr_sglang_model
 docker compose down        # stop (the weights volume is kept)
-docker compose up -d --build && docker compose restart ocr_sglang_model_lb   # after a code change
+docker compose --env-file .env.compose up -d --build && docker compose restart ocr_sglang_model_lb   # after a code change
 ```
 
 ## Problems

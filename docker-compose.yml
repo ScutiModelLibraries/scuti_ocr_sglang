@@ -9,6 +9,7 @@ name: ocr_sglang_model
 
 services:
   ocr_sglang_model:
+    extra_hosts: ["host.docker.internal:host-gateway"]  # reaches services published on the host
     build: .
     image: ocr_sglang_model:latest
     restart: unless-stopped

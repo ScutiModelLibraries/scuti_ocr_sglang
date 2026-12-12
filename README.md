@@ -7,7 +7,7 @@ An async client for an SGLang server running Baidu's [Unlimited OCR 2](https://g
 ## Install
 
 ```bash
-uv add "scuti-ocr-sglang @ git+https://github.com/ScutiModelServices/OCR_SGLang_Model.git"
+uv add "scuti-ocr-sglang @ git+https://github.com/ModelLibraries/scuti_ocr_sglang.git"
 ```
 
 ## Start the server

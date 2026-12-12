@@ -1,6 +1,6 @@
 [project]
 name = "scuti-ocr-sglang"
-description = "Small async client library for an SGLang server running Baidu's Unlimited OCR 2"
+description = "Small async client library for an SGLang server running Baidu's Unlimited OCR 2 (untested)"
 version = "0.1.0"
 license = "MIT"
 license-files = ["LICENSE"]

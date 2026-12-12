@@ -1,81 +1,9 @@
 # Changelog
 
-## Unreleased
-
-### Playground works behind a path-prefix proxy
-
-The Try it panel built its request URLs from the page origin, so behind ServiceHub (`/s/<id>/`) it called the hub's root and got 404 Not Found. It now resolves routes against the service root (`../` from the admin page). Same-origin checking is unchanged.
-
-
-### Playground: no token to paste
-
-The Try it panel signs in with a temporary public token made from the admin session (named `playground (temporary)`, valid 1 day, revoked on sign-out or when the tab closes), so the service token field is hidden and choices such as voices load by themselves. The token shows in the tokens list while it lives.
-
-
-- Env files: `run.bat` (`--dotenv`) now loads `.env.local`, then `.env`; the first file to set a name wins and a real environment variable still beats both, so a host run can keep `SERVICE_OLLAMA_URL=http://127.0.0.1:11434` in `.env.local` while Docker uses `http://host.docker.internal:11434`. `.env.compose` is for Docker Desktop on this device (`docker compose --env-file .env.compose up -d --build`). `.env` stays the file Deploy option 2 pushes to the deployment device, where a plain `docker compose up -d --build` reads it. `.env.local` and `.env.compose` are git-ignored and Docker-ignored (`.env.*`). New shared `settings.load_env_files`.
-- Admin page and shared styles: polish layer in `web/index.html` (focus ring, hover and pressed states, layered shadow on the sign-in card and dialogs, tabular numbers, one entrance motion per page, themed scrollbars, `prefers-reduced-motion`). No behaviour change.
-
-- Admin page: a closeable warning on the Overview appears while no weights are downloaded, with a button to the Updates page. While **Download new weights** runs, the Updates card shows a progress bar with megabytes downloaded (`progress` in `GET /admin/updates`; new shared `src/progress.py`). Replicas share the numbers through a small file next to the weights marker; where that folder is not shared (Ollama services) the bar shows on the replica doing the download.
-
-- Admin UI: separate hash-routed pages in a collapsible sidebar; health-first Overview, one main-header page title, capability-specific navigation, draft-preserving navigation and responsive desktop/mobile layout. Existing admin and public API actions are preserved.
-
-- Admin page: the CPU threads card and tile are hidden when `CONFIG.tags` has `host-threads`, and the Project models card is shown only with `project-models`.
-
-- Admin page: `CONFIG.tags` (same tags as `docs/purpose.md`) switch tag-driven notes: `gpu` shows a CPU-threads note, `license-restricted` shows a licence note on the Updates card.
-
-- Breaking: startup, warm-up and inference load downloaded weights only. Before first inference open `/admin/` → Updates → Download; an empty installation keeps health/admin available and returns 503 for inference.
-
-- `SERVICE_MODELS_DIR` sets where a local (no Docker) run keeps downloaded model weights: `settings.apply_models_dir()` maps it to `HF_HOME` and `OLLAMA_MODELS` at start.
-- Docs: `docs/guide-cli.md`, a PowerShell-only way to test the service.
-
-### Breaking: common service environment variables
-
-Service-owned environment variables now use `SERVICE_*`. Old names are no longer read.
-Rename old names once in your real `.env`, Compose `environment:` block, and CI/secret settings.
-
-| Old name | New name |
-|---|---|
-| `SGLM_ADMIN_PASSWORD` | `SERVICE_ADMIN_PASSWORD` |
-| `SGLM_HOST` | `SERVICE_HOST` |
-| `SGLM_MAX_BODY_MB` | `SERVICE_MAX_BODY_MB` |
-| `SGLM_MAX_INFLIGHT` | `SERVICE_MAX_INFLIGHT` |
-| `SGLM_MAX_PAGE_TOKENS` | `SERVICE_MAX_PAGE_TOKENS` |
-| `SGLM_MAX_PREFILL_TOKENS` | `SERVICE_MAX_PREFILL_TOKENS` |
-| `SGLM_MAX_RUNNING` | `SERVICE_MAX_RUNNING` |
-| `SGLM_MEM_FRACTION` | `SERVICE_MEM_FRACTION` |
-| `SGLM_MODELS_DIR` | `SERVICE_MODELS_DIR` |
-| `SGLM_MODEL_PATH` | `SERVICE_MODEL_PATH` |
-| `SGLM_NUM_THREAD` | `SERVICE_NUM_THREAD` |
-| `SGLM_PAGE_WINDOW` | `SERVICE_PAGE_WINDOW` |
-| `SGLM_PORT` | `SERVICE_PORT` |
-| `SGLM_REPLICAS` | `SERVICE_REPLICAS` |
-| `SGLM_SAM_BIAS_MB` | `SERVICE_SAM_BIAS_MB` |
-| `SGLM_TOKENS_FILE` | `SERVICE_TOKENS_FILE` |
-| `SGLM_UPDATE_CHECK_HOURS` | `SERVICE_UPDATE_CHECK_HOURS` |
-| `SGLM_WARM` | `SERVICE_WARM` |
-| `SGLM_WEB_DIR` | `SERVICE_WEB_DIR` |
-
-- Default HTTP port moves from 9210 to 29260. Update explicit old ports in your real `.env`, saved tool-service `backends.json` connections, and browser/MCP client configurations once. Compose now uses 29260 inside API replicas and nginx; deployments using the old Compose default must recreate containers. A custom host-port override stays in effect until you change it; container ports still move to 29260.
-
-- Renamed `SGLangModel` to `OCR_SGLang_Model`; Docker project, API image, services, load balancer and volumes now use `ocr_sglang_model` names. Callers on `citadel_core` connect to `ocr_sglang_model_lb` at the existing port.
-- Docker volume migration: existing volumes with old names are orphaned; renaming does not move data. Stop the old stack before copying; never use `down -v`. The commands below assume the previous default Compose project name; substitute actual volume names if `-p` or `COMPOSE_PROJECT_NAME` overrode it.
-  - `sglm_models` → `ocr_sglang_model_models`: `docker volume inspect sglm_models && docker volume create ocr_sglang_model_models && docker run --rm -v sglm_models:/from:ro -v ocr_sglang_model_models:/to alpine:3.21 sh -c "cd /from && cp -a . /to/"`
-  - `sglm_tokens` → `ocr_sglang_model_data`: `docker volume inspect sglm_tokens && docker volume create ocr_sglang_model_data && docker run --rm -v sglm_tokens:/from:ro -v ocr_sglang_model_data:/to alpine:3.21 sh -c "cd /from && cp -a . /to/"`
-- To retain an old volume instead, set its top-level volume definition to `external: true` and `name: <old-volume-name>` in a local Compose override. Rollback: stop the renamed stack, restore the previous checkout and folder name, and restart the old stack with its original volumes; copy back newer data first if the renamed stack accepted writes.
-
-- `run.bat` loads `.env` from the service folder for a local run: it passes `--dotenv`, the service prints which variable names it loaded (never the values), and a real environment variable still wins. A plain `python src/app.py` and Docker never read `.env`.
-- Untracked folders now start with `.` or `_`: `zip_versions/` is `_zip_versions/`. A local `voices`, `tem_code` or `zip_versions` folder from an older checkout needs renaming by hand.
-- `run.bat` is now a menu (run the service, deploy, build the release ZIP) and `run.bat run|deploy|zip` skips it. `tools/deploy.bat`, `tools/make_zip.bat` and `tools/deploy.local.example.bat` are gone; the local deploy target is `tools/deploy.local.ini` (copy `tools/deploy.local.example.ini`).
-- Admin page: **Connect to this service** card with the addresses other services can use (this page's address, same PC, Docker network, `host.docker.internal`) and every endpoint, each with a Copy button.
-- Admin **Try it** panel: descriptor-driven public API requests, live text streams, JSON/media output, status and latency, cancellation and redacted curl. Auth choice (b): pasted public token stays in memory; normal scope, limits and caches apply. Shared `web/playground.js` is copied across all model and tool services.
-
-- Compose: `ocr_sglang_model_lb` (nginx, single upstream) now publishes the port, so the front door matches the other model services. Still one replica and no replica setting; the proxy does not buffer requests or replies, so large images and `stream: true` pass straight through. `nginx.conf` is published to `live`.
-- Docker: `.dockerignore` keeps `.git`, `.venv`, tests and local state out of the build context (the same file in every model service).
-- `src/updates.py` is now the copy shared with the other model services; this service passes its own admin-page texts.
-
 ## 0.1.0
 
-- First version: Baidu's SGLang server for Unlimited OCR 2 runs as a child process of this service, behind the admin page, tokens, rate limits, metrics, settings and update checks shared with the other model services.
-- `POST /v1/chat/completions` and `GET /v1/models` are forwarded to SGLang, streams included. Baidu's no-repeat n-gram logit processor is added to requests that send `custom_params`.
-- SGLang flags and the page-window variables are settings; `POST /admin/restart` restarts the child; a weights update restarts it too.
-- Not yet run on a GPU host: the Dockerfile has never been built.
+- The Unlimited OCR 2 (SGLang) service became a small async client library,
+  `scuti_ocr_sglang`. The former service is preserved at git tag `service-final`;
+  this library talks to one SGLang server the user starts and no longer ships a
+  web server, admin page, tokens, settings files, or Docker.
+- This library has never been run against a real SGLang server.

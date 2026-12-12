@@ -2,12 +2,12 @@
 
 An async client for an SGLang server running Baidu's [Unlimited OCR 2](https://github.com/baidu/Unlimited-OCR). **You start the server; this library sends it page images.**
 
-> **Never run against a real server.** Baidu tested an A800 with 80 GB and names no smaller card. SGLang servers run on Linux with an NVIDIA GPU.
+> **Untested: never run against a real server.** Baidu tested an A800 with 80 GB and names no smaller card. SGLang servers run on Linux with an NVIDIA GPU.
 
 ## Install
 
 ```bash
-uv add "scuti-ocr-sglang @ git+https://github.com/ModelLibraries/scuti_ocr_sglang.git"
+uv add "scuti-ocr-sglang @ git+https://github.com/ScutiModelLibraries/scuti_ocr_sglang.git"
 ```
 
 ## Start the server
